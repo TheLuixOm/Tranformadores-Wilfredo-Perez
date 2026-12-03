@@ -5,6 +5,7 @@
 
 docs/
 propuesta/
+plan_implementacion_fases_1_2.md
 
 # dotenv files
 .env

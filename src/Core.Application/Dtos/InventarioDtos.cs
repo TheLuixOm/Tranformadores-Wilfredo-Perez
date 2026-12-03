@@ -32,3 +32,8 @@ public sealed record RegistrarAjusteRequest(
     decimal Cantidad,
     TipoMovimiento Tipo,
     string? Referencia = null);
+
+public sealed record RegistrarConsumoRequest(
+    Guid OrdenId,
+    Guid MaterialId,
+    decimal Cantidad);
