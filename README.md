@@ -20,17 +20,16 @@ El sistema centraliza inventario de materiales, transformadores terminados, órd
 | Backend | .NET 10 (Onion / Clean Architecture) |
 | Persistencia | EF Core 10 + PostgreSQL 15 |
 | Frontend (Fase 4) | React 18+ / Vite / Tailwind CSS |
-| Pruebas | xUnit |
+| Pruebas (Fase 4) | xUnit + Moq |
 
 ## Estructura
 
 ```text
 src/Core.Domain          Entidades, enums, excepciones (sin dependencias externas)
-src/Core.Application     Servicios, DTOs, interfaces y reglas RBAC/IDOR
-src/Infrastructure       EF Core, PostgreSQL, repositorios, exportadores
-src/Presentation.API     Controladores, JWT, ExceptionMiddleware
-tests/Core.Domain.Tests  Pruebas unitarias de dominio
-docs/                    Plan de implementación y diagrama ER
+src/Core.Application     Servicios, DTOs, interfaces y reglas de negocio
+src/Infrastructure       EF Core, PostgreSQL y repositorios
+src/Presentation.API     Controladores, DI y ExceptionMiddleware
+docs/                    Plan de implementación y diagrama ER (local, no versionado)
 ```
 
 La regla de dependencia apunta siempre hacia `Core.Domain`.
