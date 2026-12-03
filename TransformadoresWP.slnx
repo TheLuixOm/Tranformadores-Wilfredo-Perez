@@ -1,5 +1,6 @@
 <Solution>
   <Folder Name="/src/">
+    <File Path=".env" />
     <Project Path="src/Core.Application/Core.Application.csproj" />
     <Project Path="src/Core.Domain/Core.Domain.csproj" />
     <Project Path="src/Infrastructure/Infrastructure.csproj" />
