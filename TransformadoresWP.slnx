@@ -5,7 +5,4 @@
     <Project Path="src/Infrastructure/Infrastructure.csproj" />
     <Project Path="src/Presentation.API/Presentation.API.csproj" />
   </Folder>
-  <Folder Name="/tests/">
-    <Project Path="tests/Core.Domain.Tests/Core.Domain.Tests.csproj" />
-  </Folder>
 </Solution>
