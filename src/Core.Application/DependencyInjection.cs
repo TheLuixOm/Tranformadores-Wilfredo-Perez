@@ -1,0 +1,20 @@
+using Core.Application.Services;
+using Microsoft.Extensions.DependencyInjection;
+
+namespace Core.Application;
+
+public static class DependencyInjection
+{
+    public static IServiceCollection AddApplication(this IServiceCollection services)
+    {
+        services.AddScoped<ICategoriaService, CategoriaService>();
+        services.AddScoped<IProveedorService, ProveedorService>();
+        services.AddScoped<IClienteService, ClienteService>();
+        services.AddScoped<IMaterialService, MaterialService>();
+        services.AddScoped<ITransformadorService, TransformadorService>();
+        services.AddScoped<IInventarioService, InventarioService>();
+        services.AddScoped<IOrdenReparacionService, OrdenReparacionService>();
+
+        return services;
+    }
+}
