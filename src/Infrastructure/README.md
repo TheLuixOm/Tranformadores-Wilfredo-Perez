@@ -31,11 +31,16 @@ dotnet ef database update -p src/Infrastructure -s src/Infrastructure
 
 dotnet ef migrations add NombreMigracion -p src/Infrastructure -s src/Infrastructure -o Persistence/Migrations
 
-dotnet ef migrations script --idempotent -p src/Infrastructure -s src/Infrastructure -o artifacts/InitialCreate.sql
+dotnet ef migrations script --idempotent -p src/Infrastructure -s src/Infrastructure -o artifacts/AddSoftDeleteAndAuditTimestamps.sql
 ```
 
 Si C agrega `Microsoft.EntityFrameworkCore.Design` a `Presentation.API`, puede usar
 `-s src/Presentation.API` sin cambiar nada más.
+
+La migración `AddSoftDeleteAndAuditTimestamps` es incremental: **no** reescribe `InitialCreate`.
+Renombra las columnas `Activo`/`Activa` a `IsDeleted`, invierte sus valores, agrega
+`CreatedAt`/`UpdatedAt` y rellena las filas existentes con `now()`. Después elimina ese `DEFAULT`
+para que las fechas solo se marquen desde el código.
 
 ## Datos sembrados
 
@@ -54,6 +59,22 @@ desarrollo; deben reemplazarse antes de producción.
 `EnReparacion`, usando el repositorio real y las secuencias reales. Así el Kardex cuadra y la demo
 no arranca vacía. No se siembran consumos ni notificaciones: eso se demuestra en vivo.
 
+## Borrado lógico y auditoría UTC
+
+- `BaseEntity` define `Id`, `CreatedAt`, `UpdatedAt` e `IsDeleted`. Las 14 entidades heredan de ella.
+- Los `DELETE` de la API no ejecutan `DELETE` físico: el servicio marca `IsDeleted = true` y
+  `SaveChangesAsync` lo persiste como `UPDATE`.
+- Cada configuración aplica `HasQueryFilter(e => !e.IsDeleted)`, por lo que las consultas normales
+  excluyen los registros borrados. Para restaurar o auditar un registro borrado hay que usar
+  `IgnoreQueryFilters()` de forma explícita.
+- `AppDbContext.SaveChangesAsync` marca `CreatedAt`/`UpdatedAt` con `DateTime.UtcNow` (estado
+  `Added`) y solo `UpdatedAt` (estado `Modified`). Además convierte cualquier `EntityState.Deleted`
+  en borrado lógico, como red de seguridad.
+- Las columnas son `timestamp with time zone`; la base de datos no es la fuente de verdad de las
+  fechas. El `DEFAULT now()` de la migración solo rellena filas que ya existían.
+- `Repository<T>.GetByIdAsync` usa `FirstOrDefaultAsync` en lugar de `FindAsync`, porque `Find`
+  ignora los filtros globales.
+
 ## Reglas de persistencia
 
 - `Material` usa la columna de sistema `xmin` como token de concurrencia. **No** existe columna
@@ -66,10 +87,10 @@ no arranca vacía. No se siembran consumos ni notificaciones: eso se demuestra e
   - PostgreSQL `23505` (unique) → `ConflictException` (409).
   - PostgreSQL `23503` (FK) → `ConflictException` (409).
 - **No hay reintentos automáticos.** Un conflicto se informa a la API para que el cliente decida.
-- Los índices únicos son parciales por `Activo`/`Activa`: un valor puede reutilizarse tras
-  desactivar el registro. Reactivar el registro antiguo mientras el nuevo sigue activo devuelve 409.
+- Los índices únicos son parciales por `"IsDeleted" = false`: una clave puede reutilizarse tras el
+  borrado lógico. Restaurar el registro antiguo mientras el nuevo sigue vigente devuelve 409.
 - `OrdenesReparacion` tiene un índice único parcial sobre `TransformadorId` para garantizar una
-  sola orden activa (estado distinto de `Entregado`/`Anulada`).
+  sola orden activa (estado distinto de `Entregado`/`Anulada` y `"IsDeleted" = false`).
 - `RegistrosAuditoria.ValoresAnteriores` y `ValoresNuevos` se guardan como `jsonb`.
 
 ## Secuencias de numeración
@@ -97,4 +118,9 @@ SELECT indexname, indexdef FROM pg_indexes WHERE schemaname = 'public' ORDER BY 
 SELECT xmin, "Sku" FROM "Materiales";            -- xmin accesible, sin columna creada
 SELECT * FROM information_schema.columns
 WHERE table_name = 'Materiales' AND column_name = 'xmin'; -- 0 filas
+
+-- Soft delete y auditoría
+SELECT "Sku", "IsDeleted", "CreatedAt", "UpdatedAt" FROM "Materiales";
+SELECT column_name, column_default FROM information_schema.columns
+WHERE table_name = 'Materiales' AND column_name IN ('CreatedAt', 'UpdatedAt'); -- sin DEFAULT
 ```

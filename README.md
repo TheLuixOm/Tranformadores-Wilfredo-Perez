@@ -68,7 +68,7 @@ Swagger queda disponible en la URL que indique la consola (`/swagger`).
 | Órdenes de reparación | `/api/ordenes` · `/{id}/estado` · `/{id}/anular` · `/{id}/entregar` · `/{id}/consumos` |
 | Diagnóstico (solo Development) | `/api/diagnostics/error` · `/not-found` · `/validation` · `/conflict` · `/business-rule` · `/forbidden` |
 
-Los `DELETE` de maestros son desactivaciones (`Activo`/`Activa = false`), no borrados físicos. Los errores responden `application/problem+json`.
+Los `DELETE` de maestros son borrados lógicos (`IsDeleted = true`), no borrados físicos: el registro se oculta mediante un filtro global de EF Core y conserva su historial. Los errores responden `application/problem+json`.
 
 ## Documentación
 
@@ -76,4 +76,4 @@ El plan de implementación, el diagrama ER y la documentación del profesor se m
 
 ## Estado
 
-Bloques 0, 1, 2a (dominio y servicios) y 2b (persistencia) completados en `develop`. Bloque 2c (API: controladores, middleware RFC 7807, DI y Swagger) implementado y pendiente de integración/commit.
+Bloques 0, 1, 2a (dominio y servicios), 2b (persistencia) y 2c (API: controladores, middleware RFC 7807, DI y Swagger) completados. El borrado lógico (`IsDeleted`) y la auditoría UTC (`CreatedAt`/`UpdatedAt`) están integrados en el dominio, la aplicación y la persistencia.
