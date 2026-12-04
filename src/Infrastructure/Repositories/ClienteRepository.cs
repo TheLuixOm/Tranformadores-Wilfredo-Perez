@@ -17,7 +17,7 @@ public sealed class ClienteRepository : Repository<Cliente>, IClienteRepository
         Guid? excludeId = null,
         CancellationToken ct = default)
         => Set.AnyAsync(
-            c => c.Activo
+            c => !c.IsDeleted
                  && c.RifCedula == rifCedula
                  && (excludeId == null || c.Id != excludeId),
             ct);

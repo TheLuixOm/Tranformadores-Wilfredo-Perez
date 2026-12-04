@@ -18,7 +18,7 @@ public sealed class TransformadorRepository
         Guid? excludeId = null,
         CancellationToken ct = default)
         => Set.AnyAsync(
-            t => t.Activo
+            t => !t.IsDeleted
                  && t.NumeroSerie == numeroSerie
                  && (excludeId == null || t.Id != excludeId),
             ct);

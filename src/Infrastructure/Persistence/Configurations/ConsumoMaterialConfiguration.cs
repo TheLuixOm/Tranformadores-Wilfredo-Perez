@@ -10,6 +10,14 @@ public sealed class ConsumoMaterialConfiguration : IEntityTypeConfiguration<Cons
     {
         builder.ToTable("ConsumosMaterial");
 
+        builder.HasQueryFilter(e => !e.IsDeleted);
+
+        builder.Property(e => e.CreatedAt)
+            .HasColumnType("timestamp with time zone");
+
+        builder.Property(e => e.UpdatedAt)
+            .HasColumnType("timestamp with time zone");
+
         builder.HasKey(c => c.Id);
 
         builder.Property(c => c.Cantidad).HasPrecision(18, 3);

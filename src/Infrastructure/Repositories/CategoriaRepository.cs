@@ -17,7 +17,7 @@ public sealed class CategoriaRepository : Repository<Categoria>, ICategoriaRepos
         Guid? excludeId = null,
         CancellationToken ct = default)
         => Set.AnyAsync(
-            c => c.Activa
+            c => !c.IsDeleted
                  && c.Nombre == nombre
                  && (excludeId == null || c.Id != excludeId),
             ct);

@@ -10,6 +10,14 @@ public sealed class ClienteConfiguration : IEntityTypeConfiguration<Cliente>
     {
         builder.ToTable("Clientes");
 
+        builder.HasQueryFilter(e => !e.IsDeleted);
+
+        builder.Property(e => e.CreatedAt)
+            .HasColumnType("timestamp with time zone");
+
+        builder.Property(e => e.UpdatedAt)
+            .HasColumnType("timestamp with time zone");
+
         builder.HasKey(c => c.Id);
 
         builder.Property(c => c.RifCedula)
@@ -33,7 +41,7 @@ public sealed class ClienteConfiguration : IEntityTypeConfiguration<Cliente>
 
         builder.HasIndex(c => c.RifCedula)
             .IsUnique()
-            .HasFilter("\"Activo\" = true");
+            .HasFilter("\"IsDeleted\" = false");
 
         builder.HasIndex(c => c.NombreRazonSocial);
     }

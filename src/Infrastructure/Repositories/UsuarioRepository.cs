@@ -13,5 +13,5 @@ public sealed class UsuarioRepository : Repository<Usuario>, IUsuarioRepository
     }
 
     public Task<Usuario?> GetByCorreoAsync(string correo, CancellationToken ct = default)
-        => Set.FirstOrDefaultAsync(u => u.Correo == correo && u.Activo, ct);
+        => Set.FirstOrDefaultAsync(u => u.Correo == correo && !u.IsDeleted, ct);
 }

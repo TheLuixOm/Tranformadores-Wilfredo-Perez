@@ -10,6 +10,14 @@ public sealed class CategoriaConfiguration : IEntityTypeConfiguration<Categoria>
     {
         builder.ToTable("Categorias");
 
+        builder.HasQueryFilter(e => !e.IsDeleted);
+
+        builder.Property(e => e.CreatedAt)
+            .HasColumnType("timestamp with time zone");
+
+        builder.Property(e => e.UpdatedAt)
+            .HasColumnType("timestamp with time zone");
+
         builder.HasKey(c => c.Id);
 
         builder.Property(c => c.Nombre)
@@ -18,6 +26,6 @@ public sealed class CategoriaConfiguration : IEntityTypeConfiguration<Categoria>
 
         builder.HasIndex(c => c.Nombre)
             .IsUnique()
-            .HasFilter("\"Activa\" = true");
+            .HasFilter("\"IsDeleted\" = false");
     }
 }

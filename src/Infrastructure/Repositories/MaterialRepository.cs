@@ -17,7 +17,7 @@ public sealed class MaterialRepository : Repository<Material>, IMaterialReposito
         Guid? excludeId = null,
         CancellationToken ct = default)
         => Set.AnyAsync(
-            m => m.Activo
+            m => !m.IsDeleted
                  && m.Sku == sku
                  && (excludeId == null || m.Id != excludeId),
             ct);

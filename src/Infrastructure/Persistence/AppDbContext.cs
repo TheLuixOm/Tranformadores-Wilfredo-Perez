@@ -1,3 +1,4 @@
+using Core.Domain.Common;
 using Core.Domain.Entities;
 using Infrastructure.Persistence.Seed;
 using Microsoft.EntityFrameworkCore;
@@ -50,5 +51,51 @@ public sealed class AppDbContext : DbContext
         modelBuilder.ApplyConfigurationsFromAssembly(typeof(AppDbContext).Assembly);
 
         CatalogSeed.Apply(modelBuilder);
+    }
+
+    public override int SaveChanges(bool acceptAllChangesOnSuccess)
+    {
+        ApplyAuditAndSoftDelete();
+        return base.SaveChanges(acceptAllChangesOnSuccess);
+    }
+
+    public override Task<int> SaveChangesAsync(
+        bool acceptAllChangesOnSuccess,
+        CancellationToken cancellationToken = default)
+    {
+        ApplyAuditAndSoftDelete();
+        return base.SaveChangesAsync(acceptAllChangesOnSuccess, cancellationToken);
+    }
+
+    /// <summary>
+    /// Marca las fechas de auditoría en UTC y convierte cualquier borrado físico en lógico.
+    /// La base de datos nunca recibe un DELETE para entidades de dominio.
+    /// </summary>
+    private void ApplyAuditAndSoftDelete()
+    {
+        var now = DateTime.UtcNow;
+
+        foreach (var entry in ChangeTracker.Entries<BaseEntity>())
+        {
+            switch (entry.State)
+            {
+                case EntityState.Added:
+                    entry.Entity.CreatedAt = now;
+                    entry.Entity.UpdatedAt = now;
+                    break;
+
+                case EntityState.Modified:
+                    entry.Entity.UpdatedAt = now;
+                    entry.Property(e => e.CreatedAt).IsModified = false;
+                    break;
+
+                case EntityState.Deleted:
+                    entry.State = EntityState.Modified;
+                    entry.Entity.IsDeleted = true;
+                    entry.Entity.UpdatedAt = now;
+                    entry.Property(e => e.CreatedAt).IsModified = false;
+                    break;
+            }
+        }
     }
 }

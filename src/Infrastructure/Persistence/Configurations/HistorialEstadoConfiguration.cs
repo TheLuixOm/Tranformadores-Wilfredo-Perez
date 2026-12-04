@@ -10,6 +10,14 @@ public sealed class HistorialEstadoConfiguration : IEntityTypeConfiguration<Hist
     {
         builder.ToTable("HistorialEstados");
 
+        builder.HasQueryFilter(e => !e.IsDeleted);
+
+        builder.Property(e => e.CreatedAt)
+            .HasColumnType("timestamp with time zone");
+
+        builder.Property(e => e.UpdatedAt)
+            .HasColumnType("timestamp with time zone");
+
         builder.HasKey(h => h.Id);
 
         builder.Property(h => h.EstadoAnterior)

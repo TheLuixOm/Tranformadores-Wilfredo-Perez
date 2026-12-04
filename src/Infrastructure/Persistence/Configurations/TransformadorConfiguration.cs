@@ -10,6 +10,14 @@ public sealed class TransformadorConfiguration : IEntityTypeConfiguration<Transf
     {
         builder.ToTable("Transformadores");
 
+        builder.HasQueryFilter(e => !e.IsDeleted);
+
+        builder.Property(e => e.CreatedAt)
+            .HasColumnType("timestamp with time zone");
+
+        builder.Property(e => e.UpdatedAt)
+            .HasColumnType("timestamp with time zone");
+
         builder.HasKey(t => t.Id);
 
         builder.Property(t => t.NumeroSerie)
@@ -37,7 +45,7 @@ public sealed class TransformadorConfiguration : IEntityTypeConfiguration<Transf
 
         builder.HasIndex(t => t.NumeroSerie)
             .IsUnique()
-            .HasFilter("\"Activo\" = true");
+            .HasFilter("\"IsDeleted\" = false");
 
         builder.HasIndex(t => t.Estado);
     }

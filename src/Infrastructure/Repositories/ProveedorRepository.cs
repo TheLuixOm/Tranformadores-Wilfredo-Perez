@@ -17,7 +17,7 @@ public sealed class ProveedorRepository : Repository<Proveedor>, IProveedorRepos
         Guid? excludeId = null,
         CancellationToken ct = default)
         => Set.AnyAsync(
-            p => p.Activo
+            p => !p.IsDeleted
                  && p.Rif == rif
                  && (excludeId == null || p.Id != excludeId),
             ct);

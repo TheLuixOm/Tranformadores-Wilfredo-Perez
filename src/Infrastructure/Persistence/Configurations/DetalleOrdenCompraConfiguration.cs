@@ -10,6 +10,14 @@ public sealed class DetalleOrdenCompraConfiguration : IEntityTypeConfiguration<D
     {
         builder.ToTable("DetallesOrdenCompra");
 
+        builder.HasQueryFilter(e => !e.IsDeleted);
+
+        builder.Property(e => e.CreatedAt)
+            .HasColumnType("timestamp with time zone");
+
+        builder.Property(e => e.UpdatedAt)
+            .HasColumnType("timestamp with time zone");
+
         builder.HasKey(d => d.Id);
 
         builder.Property(d => d.CantidadSolicitada).HasPrecision(18, 3);

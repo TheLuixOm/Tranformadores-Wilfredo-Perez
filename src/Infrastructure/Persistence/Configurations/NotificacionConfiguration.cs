@@ -10,6 +10,14 @@ public sealed class NotificacionConfiguration : IEntityTypeConfiguration<Notific
     {
         builder.ToTable("Notificaciones");
 
+        builder.HasQueryFilter(e => !e.IsDeleted);
+
+        builder.Property(e => e.CreatedAt)
+            .HasColumnType("timestamp with time zone");
+
+        builder.Property(e => e.UpdatedAt)
+            .HasColumnType("timestamp with time zone");
+
         builder.HasKey(n => n.Id);
 
         builder.Property(n => n.Tipo)

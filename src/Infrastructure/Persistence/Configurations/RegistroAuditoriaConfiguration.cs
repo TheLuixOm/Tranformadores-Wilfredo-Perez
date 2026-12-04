@@ -10,6 +10,14 @@ public sealed class RegistroAuditoriaConfiguration : IEntityTypeConfiguration<Re
     {
         builder.ToTable("RegistrosAuditoria");
 
+        builder.HasQueryFilter(e => !e.IsDeleted);
+
+        builder.Property(e => e.CreatedAt)
+            .HasColumnType("timestamp with time zone");
+
+        builder.Property(e => e.UpdatedAt)
+            .HasColumnType("timestamp with time zone");
+
         builder.HasKey(r => r.Id);
 
         builder.Property(r => r.Tabla)

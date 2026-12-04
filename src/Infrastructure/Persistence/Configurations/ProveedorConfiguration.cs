@@ -10,6 +10,14 @@ public sealed class ProveedorConfiguration : IEntityTypeConfiguration<Proveedor>
     {
         builder.ToTable("Proveedores");
 
+        builder.HasQueryFilter(e => !e.IsDeleted);
+
+        builder.Property(e => e.CreatedAt)
+            .HasColumnType("timestamp with time zone");
+
+        builder.Property(e => e.UpdatedAt)
+            .HasColumnType("timestamp with time zone");
+
         builder.HasKey(p => p.Id);
 
         builder.Property(p => p.Rif)
@@ -34,14 +42,14 @@ public sealed class ProveedorConfiguration : IEntityTypeConfiguration<Proveedor>
 
         builder.HasIndex(p => p.Rif)
             .IsUnique()
-            .HasFilter("\"Activo\" = true");
+            .HasFilter("\"IsDeleted\" = false");
 
         builder.HasIndex(p => p.Telefono)
             .IsUnique()
-            .HasFilter("\"Activo\" = true");
+            .HasFilter("\"IsDeleted\" = false");
 
         builder.HasIndex(p => p.Correo)
             .IsUnique()
-            .HasFilter("\"Activo\" = true");
+            .HasFilter("\"IsDeleted\" = false");
     }
 }

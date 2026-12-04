@@ -18,7 +18,7 @@ public abstract class Repository<T> : IRepository<T> where T : BaseEntity
     protected DbSet<T> Set { get; }
 
     public virtual async Task<T?> GetByIdAsync(Guid id, CancellationToken ct = default)
-        => await Set.FindAsync(new object?[] { id }, ct);
+        => await Set.FirstOrDefaultAsync(e => e.Id == id, ct);
 
     public virtual async Task<IReadOnlyList<T>> ListAsync(CancellationToken ct = default)
         => await Set.AsNoTracking().ToListAsync(ct);

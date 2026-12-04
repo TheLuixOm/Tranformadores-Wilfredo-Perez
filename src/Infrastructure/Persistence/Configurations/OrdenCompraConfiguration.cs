@@ -10,6 +10,14 @@ public sealed class OrdenCompraConfiguration : IEntityTypeConfiguration<OrdenCom
     {
         builder.ToTable("OrdenesCompra");
 
+        builder.HasQueryFilter(e => !e.IsDeleted);
+
+        builder.Property(e => e.CreatedAt)
+            .HasColumnType("timestamp with time zone");
+
+        builder.Property(e => e.UpdatedAt)
+            .HasColumnType("timestamp with time zone");
+
         builder.HasKey(o => o.Id);
 
         builder.Property(o => o.NumeroOrdenCompra)

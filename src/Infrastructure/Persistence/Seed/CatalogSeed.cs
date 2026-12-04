@@ -25,6 +25,9 @@ internal static class CatalogSeed
     private const string HashSistema =
         "PBKDF2-SHA256$210000$ytLIs/CNtbDQjEvRd5RcwA==$W5gAh+EH5hSAm7N+exn1ZaE8fNY6PYbNw/BH72gR0yc=";
 
+    /// <summary>Fecha UTC determinista para que <c>HasData</c> no dependa del reloj de la máquina.</summary>
+    private static readonly DateTime FechaSeed = new(2026, 1, 1, 0, 0, 0, DateTimeKind.Utc);
+
     public static void Apply(ModelBuilder modelBuilder)
     {
         SeedUsuarios(modelBuilder);
@@ -44,7 +47,9 @@ internal static class CatalogSeed
                 Correo = "admin@twp.local",
                 PasswordHash = HashAdmin,
                 Rol = RolUsuario.Administrador,
-                Activo = true
+                IsDeleted = false,
+                CreatedAt = FechaSeed,
+                UpdatedAt = FechaSeed
             },
             new
             {
@@ -53,7 +58,9 @@ internal static class CatalogSeed
                 Correo = "tecnico@twp.local",
                 PasswordHash = HashTecnico,
                 Rol = RolUsuario.Tecnico,
-                Activo = true
+                IsDeleted = false,
+                CreatedAt = FechaSeed,
+                UpdatedAt = FechaSeed
             },
             new
             {
@@ -62,7 +69,9 @@ internal static class CatalogSeed
                 Correo = "sistema@twp.local",
                 PasswordHash = HashSistema,
                 Rol = RolUsuario.Administrador,
-                Activo = true
+                IsDeleted = false,
+                CreatedAt = FechaSeed,
+                UpdatedAt = FechaSeed
             });
 
     private static void SeedCategorias(ModelBuilder modelBuilder)
@@ -71,25 +80,33 @@ internal static class CatalogSeed
             {
                 Id = Guid.Parse("c0000000-0000-0000-0000-000000000001"),
                 Nombre = "Otros",
-                Activa = true
+                IsDeleted = false,
+                CreatedAt = FechaSeed,
+                UpdatedAt = FechaSeed
             },
             new
             {
                 Id = Guid.Parse("c0000000-0000-0000-0000-000000000002"),
                 Nombre = "Eléctrico",
-                Activa = true
+                IsDeleted = false,
+                CreatedAt = FechaSeed,
+                UpdatedAt = FechaSeed
             },
             new
             {
                 Id = Guid.Parse("c0000000-0000-0000-0000-000000000003"),
                 Nombre = "Mecánico",
-                Activa = true
+                IsDeleted = false,
+                CreatedAt = FechaSeed,
+                UpdatedAt = FechaSeed
             },
             new
             {
                 Id = Guid.Parse("c0000000-0000-0000-0000-000000000004"),
                 Nombre = "Consumibles",
-                Activa = true
+                IsDeleted = false,
+                CreatedAt = FechaSeed,
+                UpdatedAt = FechaSeed
             });
 
     private static void SeedProveedores(ModelBuilder modelBuilder)
@@ -102,7 +119,9 @@ internal static class CatalogSeed
                 Telefono = "+58-212-5550101",
                 Correo = "ventas@sea.com.ve",
                 Direccion = "Av. Principal, Caracas",
-                Activo = true
+                IsDeleted = false,
+                CreatedAt = FechaSeed,
+                UpdatedAt = FechaSeed
             },
             new
             {
@@ -112,7 +131,9 @@ internal static class CatalogSeed
                 Telefono = "+58-241-5550202",
                 Correo = "compras@ric.com.ve",
                 Direccion = "Zona Industrial, Valencia",
-                Activo = true
+                IsDeleted = false,
+                CreatedAt = FechaSeed,
+                UpdatedAt = FechaSeed
             });
 
     private static void SeedMateriales(ModelBuilder modelBuilder)
@@ -128,7 +149,9 @@ internal static class CatalogSeed
                 StockActual = 0m,
                 StockMinimo = 20m,
                 NivelPrecaucion = (decimal?)10m,
-                Activo = true
+                IsDeleted = false,
+                CreatedAt = FechaSeed,
+                UpdatedAt = FechaSeed
             },
             new
             {
@@ -141,7 +164,9 @@ internal static class CatalogSeed
                 StockActual = 0m,
                 StockMinimo = 5m,
                 NivelPrecaucion = (decimal?)2m,
-                Activo = true
+                IsDeleted = false,
+                CreatedAt = FechaSeed,
+                UpdatedAt = FechaSeed
             },
             new
             {
@@ -154,7 +179,9 @@ internal static class CatalogSeed
                 StockActual = 0m,
                 StockMinimo = 10m,
                 NivelPrecaucion = (decimal?)5m,
-                Activo = true
+                IsDeleted = false,
+                CreatedAt = FechaSeed,
+                UpdatedAt = FechaSeed
             },
             new
             {
@@ -167,7 +194,9 @@ internal static class CatalogSeed
                 StockActual = 0m,
                 StockMinimo = 30m,
                 NivelPrecaucion = (decimal?)null,
-                Activo = true
+                IsDeleted = false,
+                CreatedAt = FechaSeed,
+                UpdatedAt = FechaSeed
             },
             new
             {
@@ -180,7 +209,9 @@ internal static class CatalogSeed
                 StockActual = 0m,
                 StockMinimo = 50m,
                 NivelPrecaucion = (decimal?)15m,
-                Activo = true
+                IsDeleted = false,
+                CreatedAt = FechaSeed,
+                UpdatedAt = FechaSeed
             },
             new
             {
@@ -193,7 +224,9 @@ internal static class CatalogSeed
                 StockActual = 0m,
                 StockMinimo = 4m,
                 NivelPrecaucion = (decimal?)1m,
-                Activo = true
+                IsDeleted = false,
+                CreatedAt = FechaSeed,
+                UpdatedAt = FechaSeed
             });
 
     private static void SeedClientes(ModelBuilder modelBuilder)
@@ -206,7 +239,9 @@ internal static class CatalogSeed
                 Telefono = "+58-212-5550303",
                 Direccion = "Av. Libertador, Caracas",
                 Correo = "contacto@distcentral.com.ve",
-                Activo = true
+                IsDeleted = false,
+                CreatedAt = FechaSeed,
+                UpdatedAt = FechaSeed
             },
             new
             {
@@ -216,7 +251,9 @@ internal static class CatalogSeed
                 Telefono = "+58-414-5550404",
                 Direccion = "Calle 5, Maracay",
                 Correo = (string?)null,
-                Activo = true
+                IsDeleted = false,
+                CreatedAt = FechaSeed,
+                UpdatedAt = FechaSeed
             });
 
     private static void SeedTransformadores(ModelBuilder modelBuilder)
@@ -231,7 +268,9 @@ internal static class CatalogSeed
                 TensionPrimaria = "13.8 kV",
                 TensionSecundaria = "480 V",
                 Estado = EstadoTransformador.EnTaller,
-                Activo = true
+                IsDeleted = false,
+                CreatedAt = FechaSeed,
+                UpdatedAt = FechaSeed
             },
             new
             {
@@ -243,7 +282,9 @@ internal static class CatalogSeed
                 TensionPrimaria = "34.5 kV",
                 TensionSecundaria = "4160 V",
                 Estado = EstadoTransformador.Disponible,
-                Activo = true
+                IsDeleted = false,
+                CreatedAt = FechaSeed,
+                UpdatedAt = FechaSeed
             },
             new
             {
@@ -255,6 +296,8 @@ internal static class CatalogSeed
                 TensionPrimaria = "13.8 kV",
                 TensionSecundaria = "240 V",
                 Estado = EstadoTransformador.Reservado,
-                Activo = true
+                IsDeleted = false,
+                CreatedAt = FechaSeed,
+                UpdatedAt = FechaSeed
             });
 }

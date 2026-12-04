@@ -10,6 +10,14 @@ public sealed class UsuarioConfiguration : IEntityTypeConfiguration<Usuario>
     {
         builder.ToTable("Usuarios");
 
+        builder.HasQueryFilter(e => !e.IsDeleted);
+
+        builder.Property(e => e.CreatedAt)
+            .HasColumnType("timestamp with time zone");
+
+        builder.Property(e => e.UpdatedAt)
+            .HasColumnType("timestamp with time zone");
+
         builder.HasKey(u => u.Id);
 
         builder.Property(u => u.Nombre)
@@ -31,6 +39,6 @@ public sealed class UsuarioConfiguration : IEntityTypeConfiguration<Usuario>
 
         builder.HasIndex(u => u.Correo)
             .IsUnique()
-            .HasFilter("\"Activo\" = true");
+            .HasFilter("\"IsDeleted\" = false");
     }
 }

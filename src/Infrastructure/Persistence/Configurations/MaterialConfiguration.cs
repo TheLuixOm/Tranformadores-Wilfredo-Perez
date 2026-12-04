@@ -10,6 +10,14 @@ public sealed class MaterialConfiguration : IEntityTypeConfiguration<Material>
     {
         builder.ToTable("Materiales");
 
+        builder.HasQueryFilter(e => !e.IsDeleted);
+
+        builder.Property(e => e.CreatedAt)
+            .HasColumnType("timestamp with time zone");
+
+        builder.Property(e => e.UpdatedAt)
+            .HasColumnType("timestamp with time zone");
+
         builder.HasKey(m => m.Id);
 
         builder.Property(m => m.Sku)
@@ -43,8 +51,8 @@ public sealed class MaterialConfiguration : IEntityTypeConfiguration<Material>
 
         builder.HasIndex(m => m.Sku)
             .IsUnique()
-            .HasFilter("\"Activo\" = true");
+            .HasFilter("\"IsDeleted\" = false");
 
-        builder.HasIndex(m => m.Activo);
+        builder.HasIndex(m => m.IsDeleted);
     }
 }
