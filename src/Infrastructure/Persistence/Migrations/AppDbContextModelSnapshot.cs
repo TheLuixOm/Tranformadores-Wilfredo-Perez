@@ -34,7 +34,10 @@ namespace Infrastructure.Persistence.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("uuid");
 
-                    b.Property<bool>("Activa")
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<bool>("IsDeleted")
                         .HasColumnType("boolean");
 
                     b.Property<string>("Nombre")
@@ -42,11 +45,14 @@ namespace Infrastructure.Persistence.Migrations
                         .HasMaxLength(100)
                         .HasColumnType("character varying(100)");
 
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
                     b.HasKey("Id");
 
                     b.HasIndex("Nombre")
                         .IsUnique()
-                        .HasFilter("\"Activa\" = true");
+                        .HasFilter("\"IsDeleted\" = false");
 
                     b.ToTable("Categorias", (string)null);
 
@@ -54,26 +60,34 @@ namespace Infrastructure.Persistence.Migrations
                         new
                         {
                             Id = new Guid("c0000000-0000-0000-0000-000000000001"),
-                            Activa = true,
-                            Nombre = "Otros"
+                            CreatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            IsDeleted = false,
+                            Nombre = "Otros",
+                            UpdatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc)
                         },
                         new
                         {
                             Id = new Guid("c0000000-0000-0000-0000-000000000002"),
-                            Activa = true,
-                            Nombre = "Eléctrico"
+                            CreatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            IsDeleted = false,
+                            Nombre = "Eléctrico",
+                            UpdatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc)
                         },
                         new
                         {
                             Id = new Guid("c0000000-0000-0000-0000-000000000003"),
-                            Activa = true,
-                            Nombre = "Mecánico"
+                            CreatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            IsDeleted = false,
+                            Nombre = "Mecánico",
+                            UpdatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc)
                         },
                         new
                         {
                             Id = new Guid("c0000000-0000-0000-0000-000000000004"),
-                            Activa = true,
-                            Nombre = "Consumibles"
+                            CreatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            IsDeleted = false,
+                            Nombre = "Consumibles",
+                            UpdatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc)
                         });
                 });
 
@@ -83,17 +97,20 @@ namespace Infrastructure.Persistence.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("uuid");
 
-                    b.Property<bool>("Activo")
-                        .HasColumnType("boolean");
-
                     b.Property<string>("Correo")
                         .HasMaxLength(200)
                         .HasColumnType("character varying(200)");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
 
                     b.Property<string>("Direccion")
                         .IsRequired()
                         .HasMaxLength(300)
                         .HasColumnType("character varying(300)");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("boolean");
 
                     b.Property<string>("NombreRazonSocial")
                         .IsRequired()
@@ -110,13 +127,16 @@ namespace Infrastructure.Persistence.Migrations
                         .HasMaxLength(30)
                         .HasColumnType("character varying(30)");
 
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
                     b.HasKey("Id");
 
                     b.HasIndex("NombreRazonSocial");
 
                     b.HasIndex("RifCedula")
                         .IsUnique()
-                        .HasFilter("\"Activo\" = true");
+                        .HasFilter("\"IsDeleted\" = false");
 
                     b.ToTable("Clientes", (string)null);
 
@@ -124,21 +144,25 @@ namespace Infrastructure.Persistence.Migrations
                         new
                         {
                             Id = new Guid("e0000000-0000-0000-0000-000000000001"),
-                            Activo = true,
                             Correo = "contacto@distcentral.com.ve",
+                            CreatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
                             Direccion = "Av. Libertador, Caracas",
+                            IsDeleted = false,
                             NombreRazonSocial = "Distribuidora Central, C.A.",
                             RifCedula = "J-12345678-9",
-                            Telefono = "+58-212-5550303"
+                            Telefono = "+58-212-5550303",
+                            UpdatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc)
                         },
                         new
                         {
                             Id = new Guid("e0000000-0000-0000-0000-000000000002"),
-                            Activo = true,
+                            CreatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
                             Direccion = "Calle 5, Maracay",
+                            IsDeleted = false,
                             NombreRazonSocial = "Carlos Pérez",
                             RifCedula = "V-18765432-1",
-                            Telefono = "+58-414-5550404"
+                            Telefono = "+58-414-5550404",
+                            UpdatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc)
                         });
                 });
 
@@ -156,7 +180,13 @@ namespace Infrastructure.Persistence.Migrations
                         .HasPrecision(18, 2)
                         .HasColumnType("numeric(18,2)");
 
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
                     b.Property<bool>("Devuelto")
+                        .HasColumnType("boolean");
+
+                    b.Property<bool>("IsDeleted")
                         .HasColumnType("boolean");
 
                     b.Property<Guid>("MaterialId")
@@ -168,6 +198,9 @@ namespace Infrastructure.Persistence.Migrations
                     b.Property<decimal>("SubtotalUsd")
                         .HasPrecision(18, 2)
                         .HasColumnType("numeric(18,2)");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
 
                     b.HasKey("Id");
 
@@ -196,6 +229,12 @@ namespace Infrastructure.Persistence.Migrations
                         .HasPrecision(18, 2)
                         .HasColumnType("numeric(18,2)");
 
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("boolean");
+
                     b.Property<Guid>("MaterialId")
                         .HasColumnType("uuid");
 
@@ -205,6 +244,9 @@ namespace Infrastructure.Persistence.Migrations
                     b.Property<decimal>("SubtotalUsd")
                         .HasPrecision(18, 2)
                         .HasColumnType("numeric(18,2)");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
 
                     b.HasKey("Id");
 
@@ -222,6 +264,9 @@ namespace Infrastructure.Persistence.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("uuid");
 
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
                     b.Property<string>("EstadoAnterior")
                         .HasMaxLength(20)
                         .HasColumnType("character varying(20)");
@@ -234,8 +279,14 @@ namespace Infrastructure.Persistence.Migrations
                     b.Property<DateTime>("FechaCambio")
                         .HasColumnType("timestamp with time zone");
 
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("boolean");
+
                     b.Property<Guid>("TransformadorId")
                         .HasColumnType("uuid");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
 
                     b.Property<Guid>("UsuarioId")
                         .HasColumnType("uuid");
@@ -257,15 +308,18 @@ namespace Infrastructure.Persistence.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("uuid");
 
-                    b.Property<bool>("Activo")
-                        .HasColumnType("boolean");
-
                     b.Property<Guid>("CategoriaId")
                         .HasColumnType("uuid");
 
                     b.Property<decimal>("CostoUnitarioUsd")
                         .HasPrecision(18, 2)
                         .HasColumnType("numeric(18,2)");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("boolean");
 
                     b.Property<decimal?>("NivelPrecaucion")
                         .HasPrecision(18, 3)
@@ -294,6 +348,9 @@ namespace Infrastructure.Persistence.Migrations
                         .HasMaxLength(20)
                         .HasColumnType("character varying(20)");
 
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
                     b.Property<uint>("xmin")
                         .IsConcurrencyToken()
                         .ValueGeneratedOnAddOrUpdate()
@@ -302,13 +359,13 @@ namespace Infrastructure.Persistence.Migrations
 
                     b.HasKey("Id");
 
-                    b.HasIndex("Activo");
-
                     b.HasIndex("CategoriaId");
+
+                    b.HasIndex("IsDeleted");
 
                     b.HasIndex("Sku")
                         .IsUnique()
-                        .HasFilter("\"Activo\" = true");
+                        .HasFilter("\"IsDeleted\" = false");
 
                     b.ToTable("Materiales", (string)null);
 
@@ -316,79 +373,91 @@ namespace Infrastructure.Persistence.Migrations
                         new
                         {
                             Id = new Guid("d0000000-0000-0000-0000-000000000001"),
-                            Activo = true,
                             CategoriaId = new Guid("c0000000-0000-0000-0000-000000000002"),
                             CostoUnitarioUsd = 12.50m,
+                            CreatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            IsDeleted = false,
                             NivelPrecaucion = 10m,
                             Nombre = "Cable de cobre 12 AWG",
                             Sku = "SKU-ELEC-001",
                             StockActual = 0m,
                             StockMinimo = 20m,
-                            UnidadMedida = "Unidad"
+                            UnidadMedida = "Unidad",
+                            UpdatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc)
                         },
                         new
                         {
                             Id = new Guid("d0000000-0000-0000-0000-000000000002"),
-                            Activo = true,
                             CategoriaId = new Guid("c0000000-0000-0000-0000-000000000002"),
                             CostoUnitarioUsd = 18.00m,
+                            CreatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            IsDeleted = false,
                             NivelPrecaucion = 2m,
                             Nombre = "Breaker 2x40A",
                             Sku = "SKU-ELEC-002",
                             StockActual = 0m,
                             StockMinimo = 5m,
-                            UnidadMedida = "Unidad"
+                            UnidadMedida = "Unidad",
+                            UpdatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc)
                         },
                         new
                         {
                             Id = new Guid("d0000000-0000-0000-0000-000000000003"),
-                            Activo = true,
                             CategoriaId = new Guid("c0000000-0000-0000-0000-000000000003"),
                             CostoUnitarioUsd = 8.75m,
+                            CreatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            IsDeleted = false,
                             NivelPrecaucion = 5m,
                             Nombre = "Aceite dieléctrico",
                             Sku = "SKU-MEC-001",
                             StockActual = 0m,
                             StockMinimo = 10m,
-                            UnidadMedida = "Litro"
+                            UnidadMedida = "Litro",
+                            UpdatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc)
                         },
                         new
                         {
                             Id = new Guid("d0000000-0000-0000-0000-000000000004"),
-                            Activo = true,
                             CategoriaId = new Guid("c0000000-0000-0000-0000-000000000003"),
                             CostoUnitarioUsd = 3.20m,
+                            CreatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            IsDeleted = false,
                             Nombre = "Empaque de goma",
                             Sku = "SKU-MEC-002",
                             StockActual = 0m,
                             StockMinimo = 30m,
-                            UnidadMedida = "Unidad"
+                            UnidadMedida = "Unidad",
+                            UpdatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc)
                         },
                         new
                         {
                             Id = new Guid("d0000000-0000-0000-0000-000000000005"),
-                            Activo = true,
                             CategoriaId = new Guid("c0000000-0000-0000-0000-000000000004"),
                             CostoUnitarioUsd = 1.50m,
+                            CreatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            IsDeleted = false,
                             NivelPrecaucion = 15m,
                             Nombre = "Cinta aislante",
                             Sku = "SKU-CONS-001",
                             StockActual = 0m,
                             StockMinimo = 50m,
-                            UnidadMedida = "Rollo"
+                            UnidadMedida = "Rollo",
+                            UpdatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc)
                         },
                         new
                         {
                             Id = new Guid("d0000000-0000-0000-0000-000000000006"),
-                            Activo = true,
                             CategoriaId = new Guid("c0000000-0000-0000-0000-000000000004"),
                             CostoUnitarioUsd = 25.00m,
+                            CreatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            IsDeleted = false,
                             NivelPrecaucion = 1m,
                             Nombre = "Guantes dieléctricos",
                             Sku = "SKU-CONS-002",
                             StockActual = 0m,
                             StockMinimo = 4m,
-                            UnidadMedida = "Unidad"
+                            UnidadMedida = "Unidad",
+                            UpdatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc)
                         });
                 });
 
@@ -406,8 +475,14 @@ namespace Infrastructure.Persistence.Migrations
                         .HasPrecision(18, 2)
                         .HasColumnType("numeric(18,2)");
 
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
                     b.Property<DateTime>("Fecha")
                         .HasColumnType("timestamp with time zone");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("boolean");
 
                     b.Property<Guid>("MaterialId")
                         .HasColumnType("uuid");
@@ -441,6 +516,9 @@ namespace Infrastructure.Persistence.Migrations
                         .HasMaxLength(20)
                         .HasColumnType("character varying(20)");
 
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
                     b.Property<Guid>("UsuarioId")
                         .HasColumnType("uuid");
 
@@ -468,8 +546,14 @@ namespace Infrastructure.Persistence.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("uuid");
 
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
                     b.Property<DateTime>("Fecha")
                         .HasColumnType("timestamp with time zone");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("boolean");
 
                     b.Property<bool>("Leida")
                         .HasColumnType("boolean");
@@ -489,6 +573,9 @@ namespace Infrastructure.Persistence.Migrations
                         .IsRequired()
                         .HasMaxLength(30)
                         .HasColumnType("character varying(30)");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
 
                     b.Property<Guid>("UsuarioId")
                         .HasColumnType("uuid");
@@ -517,6 +604,9 @@ namespace Infrastructure.Persistence.Migrations
                     b.Property<Guid>("AdministradorId")
                         .HasColumnType("uuid");
 
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
                     b.Property<string>("Estado")
                         .IsRequired()
                         .HasMaxLength(20)
@@ -527,6 +617,9 @@ namespace Infrastructure.Persistence.Migrations
 
                     b.Property<DateTime?>("FechaRecepcion")
                         .HasColumnType("timestamp with time zone");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("boolean");
 
                     b.Property<string>("NumeroOrdenCompra")
                         .IsRequired()
@@ -539,6 +632,9 @@ namespace Infrastructure.Persistence.Migrations
                     b.Property<decimal>("TotalUsd")
                         .HasPrecision(18, 2)
                         .HasColumnType("numeric(18,2)");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
 
                     b.HasKey("Id");
 
@@ -571,6 +667,9 @@ namespace Infrastructure.Persistence.Migrations
                         .HasPrecision(18, 2)
                         .HasColumnType("numeric(18,2)");
 
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
                     b.Property<string>("Diagnostico")
                         .HasMaxLength(2000)
                         .HasColumnType("character varying(2000)");
@@ -589,6 +688,9 @@ namespace Infrastructure.Persistence.Migrations
 
                     b.Property<DateTime>("FechaRecepcion")
                         .HasColumnType("timestamp with time zone");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("boolean");
 
                     b.Property<string>("MotivoAnulacion")
                         .HasMaxLength(500)
@@ -618,6 +720,9 @@ namespace Infrastructure.Persistence.Migrations
                     b.Property<Guid>("TransformadorId")
                         .HasColumnType("uuid");
 
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
                     b.HasKey("Id");
 
                     b.HasIndex("ClienteId");
@@ -633,7 +738,7 @@ namespace Infrastructure.Persistence.Migrations
 
                     b.HasIndex("TransformadorId")
                         .IsUnique()
-                        .HasFilter("\"Estado\" NOT IN ('Entregado', 'Anulada')");
+                        .HasFilter("\"Estado\" NOT IN ('Entregado', 'Anulada') AND \"IsDeleted\" = false");
 
                     b.ToTable("OrdenesReparacion", (string)null);
                 });
@@ -644,18 +749,21 @@ namespace Infrastructure.Persistence.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("uuid");
 
-                    b.Property<bool>("Activo")
-                        .HasColumnType("boolean");
-
                     b.Property<string>("Correo")
                         .IsRequired()
                         .HasMaxLength(200)
                         .HasColumnType("character varying(200)");
 
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
                     b.Property<string>("Direccion")
                         .IsRequired()
                         .HasMaxLength(300)
                         .HasColumnType("character varying(300)");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("boolean");
 
                     b.Property<string>("RazonSocial")
                         .IsRequired()
@@ -672,19 +780,22 @@ namespace Infrastructure.Persistence.Migrations
                         .HasMaxLength(30)
                         .HasColumnType("character varying(30)");
 
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
                     b.HasKey("Id");
 
                     b.HasIndex("Correo")
                         .IsUnique()
-                        .HasFilter("\"Activo\" = true");
+                        .HasFilter("\"IsDeleted\" = false");
 
                     b.HasIndex("Rif")
                         .IsUnique()
-                        .HasFilter("\"Activo\" = true");
+                        .HasFilter("\"IsDeleted\" = false");
 
                     b.HasIndex("Telefono")
                         .IsUnique()
-                        .HasFilter("\"Activo\" = true");
+                        .HasFilter("\"IsDeleted\" = false");
 
                     b.ToTable("Proveedores", (string)null);
 
@@ -692,22 +803,26 @@ namespace Infrastructure.Persistence.Migrations
                         new
                         {
                             Id = new Guid("b0000000-0000-0000-0000-000000000001"),
-                            Activo = true,
                             Correo = "ventas@sea.com.ve",
+                            CreatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
                             Direccion = "Av. Principal, Caracas",
+                            IsDeleted = false,
                             RazonSocial = "Suministros Eléctricos Andinos, C.A.",
                             Rif = "J-30123456-7",
-                            Telefono = "+58-212-5550101"
+                            Telefono = "+58-212-5550101",
+                            UpdatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc)
                         },
                         new
                         {
                             Id = new Guid("b0000000-0000-0000-0000-000000000002"),
-                            Activo = true,
                             Correo = "compras@ric.com.ve",
+                            CreatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
                             Direccion = "Zona Industrial, Valencia",
+                            IsDeleted = false,
                             RazonSocial = "Repuestos Industriales del Centro, C.A.",
                             Rif = "J-30987654-3",
-                            Telefono = "+58-241-5550202"
+                            Telefono = "+58-241-5550202",
+                            UpdatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc)
                         });
                 });
 
@@ -722,8 +837,14 @@ namespace Infrastructure.Persistence.Migrations
                         .HasMaxLength(20)
                         .HasColumnType("character varying(20)");
 
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
                     b.Property<DateTime>("Fecha")
                         .HasColumnType("timestamp with time zone");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("boolean");
 
                     b.Property<string>("Observacion")
                         .HasMaxLength(500)
@@ -736,6 +857,9 @@ namespace Infrastructure.Persistence.Migrations
                         .IsRequired()
                         .HasMaxLength(100)
                         .HasColumnType("character varying(100)");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
 
                     b.Property<Guid?>("UsuarioId")
                         .HasColumnType("uuid");
@@ -763,13 +887,16 @@ namespace Infrastructure.Persistence.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("uuid");
 
-                    b.Property<bool>("Activo")
-                        .HasColumnType("boolean");
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
 
                     b.Property<string>("Estado")
                         .IsRequired()
                         .HasMaxLength(20)
                         .HasColumnType("character varying(20)");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("boolean");
 
                     b.Property<string>("Marca")
                         .IsRequired()
@@ -798,13 +925,16 @@ namespace Infrastructure.Persistence.Migrations
                         .HasMaxLength(40)
                         .HasColumnType("character varying(40)");
 
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
                     b.HasKey("Id");
 
                     b.HasIndex("Estado");
 
                     b.HasIndex("NumeroSerie")
                         .IsUnique()
-                        .HasFilter("\"Activo\" = true");
+                        .HasFilter("\"IsDeleted\" = false");
 
                     b.ToTable("Transformadores", (string)null);
 
@@ -812,38 +942,44 @@ namespace Infrastructure.Persistence.Migrations
                         new
                         {
                             Id = new Guid("f0000000-0000-0000-0000-000000000001"),
-                            Activo = true,
+                            CreatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
                             Estado = "EnTaller",
+                            IsDeleted = false,
                             Marca = "Siemens",
                             NumeroFases = 3,
                             NumeroSerie = "TWP-2026-0001",
                             PotenciaKva = 75.00m,
                             TensionPrimaria = "13.8 kV",
-                            TensionSecundaria = "480 V"
+                            TensionSecundaria = "480 V",
+                            UpdatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc)
                         },
                         new
                         {
                             Id = new Guid("f0000000-0000-0000-0000-000000000002"),
-                            Activo = true,
+                            CreatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
                             Estado = "Disponible",
+                            IsDeleted = false,
                             Marca = "Schneider",
                             NumeroFases = 3,
                             NumeroSerie = "TWP-2026-0002",
                             PotenciaKva = 112.50m,
                             TensionPrimaria = "34.5 kV",
-                            TensionSecundaria = "4160 V"
+                            TensionSecundaria = "4160 V",
+                            UpdatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc)
                         },
                         new
                         {
                             Id = new Guid("f0000000-0000-0000-0000-000000000003"),
-                            Activo = true,
+                            CreatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
                             Estado = "Reservado",
+                            IsDeleted = false,
                             Marca = "ABB",
                             NumeroFases = 3,
                             NumeroSerie = "TWP-2026-0003",
                             PotenciaKva = 50.00m,
                             TensionPrimaria = "13.8 kV",
-                            TensionSecundaria = "240 V"
+                            TensionSecundaria = "240 V",
+                            UpdatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc)
                         });
                 });
 
@@ -853,13 +989,16 @@ namespace Infrastructure.Persistence.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("uuid");
 
-                    b.Property<bool>("Activo")
-                        .HasColumnType("boolean");
-
                     b.Property<string>("Correo")
                         .IsRequired()
                         .HasMaxLength(200)
                         .HasColumnType("character varying(200)");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("boolean");
 
                     b.Property<string>("Nombre")
                         .IsRequired()
@@ -876,11 +1015,14 @@ namespace Infrastructure.Persistence.Migrations
                         .HasMaxLength(20)
                         .HasColumnType("character varying(20)");
 
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
                     b.HasKey("Id");
 
                     b.HasIndex("Correo")
                         .IsUnique()
-                        .HasFilter("\"Activo\" = true");
+                        .HasFilter("\"IsDeleted\" = false");
 
                     b.ToTable("Usuarios", (string)null);
 
@@ -888,29 +1030,35 @@ namespace Infrastructure.Persistence.Migrations
                         new
                         {
                             Id = new Guid("a0000000-0000-0000-0000-000000000001"),
-                            Activo = true,
                             Correo = "admin@twp.local",
+                            CreatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            IsDeleted = false,
                             Nombre = "Administrador TWP",
                             PasswordHash = "PBKDF2-SHA256$210000$Y7Rd8vpYBRQP4LZ7VgKHpQ==$yJ26Gli4Iz13y5fuG1z4HfJBRRIrumA/i4Rz/51KP/0=",
-                            Rol = "Administrador"
+                            Rol = "Administrador",
+                            UpdatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc)
                         },
                         new
                         {
                             Id = new Guid("a0000000-0000-0000-0000-000000000002"),
-                            Activo = true,
                             Correo = "tecnico@twp.local",
+                            CreatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            IsDeleted = false,
                             Nombre = "Técnico TWP",
                             PasswordHash = "PBKDF2-SHA256$210000$nmMscvG3sILE3gs+FNMRiw==$Z6icbYB3k639Kh4bnR/wO+EoFuwG3fIqDGkYgWAZ/Lo=",
-                            Rol = "Tecnico"
+                            Rol = "Tecnico",
+                            UpdatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc)
                         },
                         new
                         {
                             Id = new Guid("a0000000-0000-0000-0000-000000000003"),
-                            Activo = true,
                             Correo = "sistema@twp.local",
+                            CreatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            IsDeleted = false,
                             Nombre = "Sistema TWP",
                             PasswordHash = "PBKDF2-SHA256$210000$ytLIs/CNtbDQjEvRd5RcwA==$W5gAh+EH5hSAm7N+exn1ZaE8fNY6PYbNw/BH72gR0yc=",
-                            Rol = "Administrador"
+                            Rol = "Administrador",
+                            UpdatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc)
                         });
                 });
 
