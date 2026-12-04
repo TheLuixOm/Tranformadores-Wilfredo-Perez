@@ -31,16 +31,16 @@ dotnet ef database update -p src/Infrastructure -s src/Infrastructure
 
 dotnet ef migrations add NombreMigracion -p src/Infrastructure -s src/Infrastructure -o Persistence/Migrations
 
-dotnet ef migrations script --idempotent -p src/Infrastructure -s src/Infrastructure -o artifacts/AddSoftDeleteAndAuditTimestamps.sql
+dotnet ef migrations script --idempotent -p src/Infrastructure -s src/Infrastructure -o artifacts/schema.sql
 ```
 
 Si C agrega `Microsoft.EntityFrameworkCore.Design` a `Presentation.API`, puede usar
 `-s src/Presentation.API` sin cambiar nada más.
 
-La migración `AddSoftDeleteAndAuditTimestamps` es incremental: **no** reescribe `InitialCreate`.
-Renombra las columnas `Activo`/`Activa` a `IsDeleted`, invierte sus valores, agrega
-`CreatedAt`/`UpdatedAt` y rellena las filas existentes con `now()`. Después elimina ese `DEFAULT`
-para que las fechas solo se marquen desde el código.
+El proyecto mantiene **una sola migración** (`InitialCreate`) que refleja el esquema actual completo:
+borrado lógico con `IsDeleted`, auditoría UTC (`CreatedAt`/`UpdatedAt` en `timestamp with time zone`),
+índices únicos parciales por `"IsDeleted" = false` y filtros globales. No hay migraciones históricas
+que renombren columnas: el esquema se crea directamente en su estado final.
 
 ## Datos sembrados
 

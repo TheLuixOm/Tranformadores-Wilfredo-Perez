@@ -74,7 +74,7 @@ Los `DELETE` de maestros son borrados lógicos (`IsDeleted = true`), no borrados
 
 El plan de implementación, el diagrama ER y la documentación del profesor se mantienen **en local y no se versionan** (`docs/` y `propuesta/`, excluidos en `.gitignore`).
 
-El archivo `diagrama_twp.sql` de la raíz se conserva como **diseño histórico** y no es ejecutable. El esquema real se define en las migraciones de EF Core (`src/Infrastructure/Persistence/Migrations`) y se aplica con `dotnet ef database update`.
+El esquema de la base de datos se define en una única migración de EF Core (`src/Infrastructure/Persistence/Migrations`) y se aplica con `dotnet ef database update`.
 
 ## Estado
 
