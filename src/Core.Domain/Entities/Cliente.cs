@@ -13,6 +13,4 @@ public class Cliente : BaseEntity
     public string Direccion { get; set; } = string.Empty;
 
     public string? Correo { get; set; }
-
-    public bool Activo { get; set; } = true;
 }

@@ -12,6 +12,4 @@ public class Usuario : BaseEntity
     public string PasswordHash { get; set; } = string.Empty;
 
     public RolUsuario Rol { get; set; }
-
-    public bool Activo { get; set; } = true;
 }

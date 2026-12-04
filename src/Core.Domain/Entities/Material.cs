@@ -21,7 +21,5 @@ public class Material : BaseEntity
 
     public decimal? NivelPrecaucion { get; set; }
 
-    public bool Activo { get; set; } = true;
-
     public Categoria Categoria { get; set; } = null!;
 }

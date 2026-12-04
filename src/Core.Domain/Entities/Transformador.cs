@@ -18,6 +18,4 @@ public class Transformador : BaseEntity
     public string TensionSecundaria { get; set; } = string.Empty;
 
     public EstadoTransformador Estado { get; set; } = EstadoTransformador.EnTaller;
-
-    public bool Activo { get; set; } = true;
 }
