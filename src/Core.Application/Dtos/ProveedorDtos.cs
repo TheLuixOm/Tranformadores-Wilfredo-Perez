@@ -7,7 +7,7 @@ public sealed record ProveedorDto(
     string Telefono,
     string Correo,
     string Direccion,
-    bool Activo);
+    bool IsDeleted);
 
 public sealed record CreateProveedorRequest(
     string Rif,

@@ -36,7 +36,7 @@ public sealed class CategoriaService : ICategoriaService
         var categorias = await _categorias.ListAsync(ct);
 
         return categorias
-            .Where(c => c.Activa)
+            .Where(c => !c.IsDeleted)
             .OrderBy(c => c.Nombre)
             .Select(Map)
             .ToList();
@@ -58,8 +58,7 @@ public sealed class CategoriaService : ICategoriaService
 
         var categoria = new Categoria
         {
-            Nombre = nombre,
-            Activa = true
+            Nombre = nombre
         };
 
         await _categorias.AddAsync(categoria, ct);
@@ -93,7 +92,7 @@ public sealed class CategoriaService : ICategoriaService
         var categoria = await ObtenerActivaAsync(id, ct);
 
         // Borrado lógico: el histórico queda intacto y la categoría deja de listarse.
-        categoria.Activa = false;
+        categoria.IsDeleted = true;
 
         await _unitOfWork.SaveChangesAsync(ct);
     }
@@ -103,7 +102,7 @@ public sealed class CategoriaService : ICategoriaService
         var categoria = await _categorias.GetByIdAsync(id, ct)
             ?? throw new NotFoundException("Categoría", id);
 
-        if (!categoria.Activa)
+        if (categoria.IsDeleted)
         {
             throw new NotFoundException("Categoría", id);
         }
@@ -122,5 +121,5 @@ public sealed class CategoriaService : ICategoriaService
     }
 
     private static CategoriaDto Map(Categoria categoria)
-        => new(categoria.Id, categoria.Nombre, categoria.Activa);
+        => new(categoria.Id, categoria.Nombre, categoria.IsDeleted);
 }

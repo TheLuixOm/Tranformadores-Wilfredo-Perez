@@ -42,7 +42,7 @@ public sealed class MaterialService : IMaterialService
         var materiales = await _materiales.ListAsync(ct);
 
         return materiales
-            .Where(m => m.Activo)
+            .Where(m => !m.IsDeleted)
             .OrderBy(m => m.Nombre)
             .Select(Map)
             .ToList();
@@ -80,8 +80,7 @@ public sealed class MaterialService : IMaterialService
             CostoUnitarioUsd = request.CostoUnitarioUsd,
             StockActual = 0m,
             StockMinimo = request.StockMinimo,
-            NivelPrecaucion = request.NivelPrecaucion,
-            Activo = true
+            NivelPrecaucion = request.NivelPrecaucion
         };
 
         await _materiales.AddAsync(material, ct);
@@ -132,7 +131,7 @@ public sealed class MaterialService : IMaterialService
         var material = await ObtenerActivoAsync(id, ct);
 
         // Se desactiva en lugar de borrar: el Kardex y los consumos históricos lo referencian.
-        material.Activo = false;
+        material.IsDeleted = true;
 
         await _unitOfWork.SaveChangesAsync(ct);
     }
@@ -142,7 +141,7 @@ public sealed class MaterialService : IMaterialService
         var material = await _materiales.GetByIdAsync(id, ct)
             ?? throw new NotFoundException("Material", id);
 
-        if (!material.Activo)
+        if (material.IsDeleted)
         {
             throw new NotFoundException("Material", id);
         }
@@ -155,7 +154,7 @@ public sealed class MaterialService : IMaterialService
         var categoria = await _categorias.GetByIdAsync(categoriaId, ct)
             ?? throw new NotFoundException("Categoría", categoriaId);
 
-        if (!categoria.Activa)
+        if (categoria.IsDeleted)
         {
             throw new NotFoundException("Categoría", categoriaId);
         }
@@ -212,5 +211,5 @@ public sealed class MaterialService : IMaterialService
         material.StockActual,
         material.StockMinimo,
         material.NivelPrecaucion,
-        material.Activo);
+        material.IsDeleted);
 }

@@ -181,7 +181,7 @@ public sealed class InventarioService : IInventarioService
         var material = await _materiales.GetByIdAsync(materialId, ct)
             ?? throw new NotFoundException("Material", materialId);
 
-        if (!material.Activo)
+        if (material.IsDeleted)
         {
             throw new NotFoundException("Material", materialId);
         }

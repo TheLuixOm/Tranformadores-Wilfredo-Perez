@@ -36,7 +36,7 @@ public sealed class ProveedorService : IProveedorService
         var proveedores = await _proveedores.ListAsync(ct);
 
         return proveedores
-            .Where(p => p.Activo)
+            .Where(p => !p.IsDeleted)
             .OrderBy(p => p.RazonSocial)
             .Select(Map)
             .ToList();
@@ -66,8 +66,7 @@ public sealed class ProveedorService : IProveedorService
             RazonSocial = razonSocial,
             Telefono = telefono,
             Correo = correo,
-            Direccion = direccion,
-            Activo = true
+            Direccion = direccion
         };
 
         await _proveedores.AddAsync(proveedor, ct);
@@ -110,7 +109,7 @@ public sealed class ProveedorService : IProveedorService
         var proveedor = await ObtenerActivoAsync(id, ct);
 
         // Se desactiva en lugar de borrar: las órdenes de compra históricas siguen siendo válidas.
-        proveedor.Activo = false;
+        proveedor.IsDeleted = true;
 
         await _unitOfWork.SaveChangesAsync(ct);
     }
@@ -120,7 +119,7 @@ public sealed class ProveedorService : IProveedorService
         var proveedor = await _proveedores.GetByIdAsync(id, ct)
             ?? throw new NotFoundException("Proveedor", id);
 
-        if (!proveedor.Activo)
+        if (proveedor.IsDeleted)
         {
             throw new NotFoundException("Proveedor", id);
         }
@@ -185,5 +184,5 @@ public sealed class ProveedorService : IProveedorService
         proveedor.Telefono,
         proveedor.Correo,
         proveedor.Direccion,
-        proveedor.Activo);
+        proveedor.IsDeleted);
 }

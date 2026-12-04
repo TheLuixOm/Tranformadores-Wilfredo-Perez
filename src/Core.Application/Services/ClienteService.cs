@@ -36,7 +36,7 @@ public sealed class ClienteService : IClienteService
         var clientes = await _clientes.ListAsync(ct);
 
         return clientes
-            .Where(c => c.Activo)
+            .Where(c => !c.IsDeleted)
             .OrderBy(c => c.NombreRazonSocial)
             .Select(Map)
             .ToList();
@@ -66,8 +66,7 @@ public sealed class ClienteService : IClienteService
             NombreRazonSocial = nombre,
             Telefono = telefono,
             Direccion = direccion,
-            Correo = correo,
-            Activo = true
+            Correo = correo
         };
 
         await _clientes.AddAsync(cliente, ct);
@@ -104,7 +103,7 @@ public sealed class ClienteService : IClienteService
         var cliente = await ObtenerActivoAsync(id, ct);
 
         // Se desactiva en lugar de borrar: las órdenes de reparación históricas lo referencian.
-        cliente.Activo = false;
+        cliente.IsDeleted = true;
 
         await _unitOfWork.SaveChangesAsync(ct);
     }
@@ -114,7 +113,7 @@ public sealed class ClienteService : IClienteService
         var cliente = await _clientes.GetByIdAsync(id, ct)
             ?? throw new NotFoundException("Cliente", id);
 
-        if (!cliente.Activo)
+        if (cliente.IsDeleted)
         {
             throw new NotFoundException("Cliente", id);
         }
@@ -186,5 +185,5 @@ public sealed class ClienteService : IClienteService
         cliente.Telefono,
         cliente.Direccion,
         cliente.Correo,
-        cliente.Activo);
+        cliente.IsDeleted);
 }

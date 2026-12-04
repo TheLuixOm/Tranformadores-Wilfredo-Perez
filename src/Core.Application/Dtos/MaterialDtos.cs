@@ -12,7 +12,7 @@ public sealed record MaterialDto(
     decimal StockActual,
     decimal StockMinimo,
     decimal? NivelPrecaucion,
-    bool Activo);
+    bool IsDeleted);
 
 public sealed record CreateMaterialRequest(
     string Sku,

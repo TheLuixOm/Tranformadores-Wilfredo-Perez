@@ -47,7 +47,7 @@ public sealed class TransformadorService : ITransformadorService
         var transformadores = await _transformadores.ListAsync(ct);
 
         return transformadores
-            .Where(t => t.Activo)
+            .Where(t => !t.IsDeleted)
             .OrderBy(t => t.NumeroSerie)
             .Select(Map)
             .ToList();
@@ -80,8 +80,7 @@ public sealed class TransformadorService : ITransformadorService
             NumeroFases = request.NumeroFases,
             TensionPrimaria = tensionPrimaria,
             TensionSecundaria = tensionSecundaria,
-            Estado = EstadoTransformador.EnTaller,
-            Activo = true
+            Estado = EstadoTransformador.EnTaller
         };
 
         await _transformadores.AddAsync(transformador, ct);
@@ -187,7 +186,7 @@ public sealed class TransformadorService : ITransformadorService
         var transformador = await _transformadores.GetByIdAsync(id, ct)
             ?? throw new NotFoundException("Transformador", id);
 
-        if (!transformador.Activo)
+        if (transformador.IsDeleted)
         {
             throw new NotFoundException("Transformador", id);
         }
@@ -244,5 +243,5 @@ public sealed class TransformadorService : ITransformadorService
         transformador.TensionPrimaria,
         transformador.TensionSecundaria,
         transformador.Estado,
-        transformador.Activo);
+        transformador.IsDeleted);
 }

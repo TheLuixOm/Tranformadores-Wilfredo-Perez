@@ -7,7 +7,7 @@ public sealed record ClienteDto(
     string Telefono,
     string Direccion,
     string? Correo,
-    bool Activo);
+    bool IsDeleted);
 
 public sealed record CreateClienteRequest(
     string RifCedula,

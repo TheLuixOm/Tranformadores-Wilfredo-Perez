@@ -11,7 +11,7 @@ public sealed record TransformadorDto(
     string TensionPrimaria,
     string TensionSecundaria,
     EstadoTransformador Estado,
-    bool Activo);
+    bool IsDeleted);
 
 public sealed record CreateTransformadorRequest(
     string NumeroSerie,

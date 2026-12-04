@@ -80,7 +80,7 @@ public sealed class OrdenReparacionService : IOrdenReparacionService
         var transformador = await _transformadores.GetByIdAsync(request.TransformadorId, ct)
             ?? throw new NotFoundException("Transformador", request.TransformadorId);
 
-        if (!transformador.Activo)
+        if (transformador.IsDeleted)
         {
             throw new NotFoundException("Transformador", request.TransformadorId);
         }
@@ -88,7 +88,7 @@ public sealed class OrdenReparacionService : IOrdenReparacionService
         var cliente = await _clientes.GetByIdAsync(request.ClienteId, ct)
             ?? throw new NotFoundException("Cliente", request.ClienteId);
 
-        if (!cliente.Activo)
+        if (cliente.IsDeleted)
         {
             throw new NotFoundException("Cliente", request.ClienteId);
         }
@@ -96,7 +96,7 @@ public sealed class OrdenReparacionService : IOrdenReparacionService
         var tecnico = await _usuarios.GetByIdAsync(request.TecnicoId, ct)
             ?? throw new NotFoundException("Usuario", request.TecnicoId);
 
-        if (!tecnico.Activo)
+        if (tecnico.IsDeleted)
         {
             throw new NotFoundException("Usuario", request.TecnicoId);
         }
@@ -223,7 +223,7 @@ public sealed class OrdenReparacionService : IOrdenReparacionService
         var material = await _materiales.GetByIdAsync(request.MaterialId, ct)
             ?? throw new NotFoundException("Material", request.MaterialId);
 
-        if (!material.Activo)
+        if (material.IsDeleted)
         {
             throw new NotFoundException("Material", request.MaterialId);
         }
