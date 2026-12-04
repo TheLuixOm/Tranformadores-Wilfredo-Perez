@@ -1,6 +1,6 @@
 # Transformadores Wilfredo Pérez
 
-Sistema integral de gestión de inventario, reparación y venta de transformadores eléctricos.
+Sistema de gestión de inventario, compras y órdenes de reparación de transformadores eléctricos.
 
 **Cliente:** Transformadores Wilfredo Pérez (`RIF: V-10179013-0`)
 **Institución:** UNET — Desarrollo de Aplicaciones Web
@@ -11,7 +11,7 @@ Sistema integral de gestión de inventario, reparación y venta de transformador
 - **Fase 1:** dominio, reglas de negocio, API base y estándar RFC 7807.
 - **Fase 2:** persistencia con EF Core + PostgreSQL, migraciones, seeding y concurrencia optimista.
 
-El sistema centraliza inventario de materiales, transformadores terminados, órdenes de reparación con consumo real de insumos, Kardex, ventas y reportes (estos últimos en fases posteriores).
+El sistema centraliza inventario de materiales, órdenes de compra, transformadores, órdenes de reparación con consumo real de insumos, Kardex y auditoría. Ventas, reportes y dashboard quedan fuera de Fases 1–2.
 
 ## Stack
 
@@ -47,13 +47,28 @@ La regla de dependencia apunta siempre hacia `Core.Domain`.
 docker compose up -d db
 
 # 2. Migraciones y datos iniciales
-dotnet ef database update -p src/Infrastructure -s src/Presentation.API
+dotnet ef database update -p src/Infrastructure -s src/Infrastructure
 
-# 3. API
+# 3. API (en Development aplica migraciones y siembra datos de demostración)
 dotnet run --project src/Presentation.API
 ```
 
 Swagger queda disponible en la URL que indique la consola (`/swagger`).
+
+## Endpoints principales (Fases 1–2)
+
+| Recurso | Rutas |
+|---|---|
+| Categorías | `/api/categorias` |
+| Proveedores | `/api/proveedores` |
+| Clientes | `/api/clientes` |
+| Materiales | `/api/materiales` · `/api/materiales/{id}/kardex` |
+| Inventario | `/api/inventario/entradas` · `/salidas` · `/ajustes` · `/consumos` |
+| Transformadores | `/api/transformadores` · `/{id}/estado` · `/{id}/historial` |
+| Órdenes de reparación | `/api/ordenes` · `/{id}/estado` · `/{id}/anular` · `/{id}/entregar` · `/{id}/consumos` |
+| Diagnóstico (solo Development) | `/api/diagnostics/error` · `/not-found` · `/validation` · `/conflict` · `/business-rule` · `/forbidden` |
+
+Los `DELETE` de maestros son desactivaciones (`Activo`/`Activa = false`), no borrados físicos. Los errores responden `application/problem+json`.
 
 ## Documentación
 
@@ -61,4 +76,4 @@ El plan de implementación, el diagrama ER y la documentación del profesor se m
 
 ## Estado
 
-Bootstrap del proyecto (Bloque 0) completado: solución, capas, configuración base, contenedor de PostgreSQL y control de versiones.
+Bloques 0, 1, 2a (dominio y servicios) y 2b (persistencia) completados en `develop`. Bloque 2c (API: controladores, middleware RFC 7807, DI y Swagger) implementado y pendiente de integración/commit.
