@@ -1,3 +1,27 @@
+-- ============================================================================
+-- DISEÑO ORIGINAL / HISTÓRICO - NO EJECUTAR
+-- ----------------------------------------------------------------------------
+-- Este archivo documenta el modelo de datos inicial (análisis y diseño) y se
+-- conserva únicamente como referencia histórica. NO refleja el esquema
+-- implementado y NO debe ejecutarse para crear la base de datos:
+--
+--   * conserva Activo/Activa y CreatedBy/UpdatedBy, que ya no existen;
+--   * declara "xmin" como columna, nombre reservado por PostgreSQL;
+--   * incluye la tabla Ventas y no incluye RegistrosAuditoria;
+--   * sus índices no son parciales ni usan los nombres reales.
+--
+-- El esquema real (borrado lógico con IsDeleted, auditoría UTC y filtros
+-- globales) se define en:
+--   src/Infrastructure/Persistence/Configurations/*.cs
+--   src/Infrastructure/Persistence/Migrations/*.cs
+--
+-- Para aplicar el esquema real:
+--   dotnet ef database update -p src/Infrastructure -s src/Infrastructure
+--
+-- Para generar un script ejecutable del esquema real:
+--   dotnet ef migrations script --idempotent -p src/Infrastructure -s src/Infrastructure -o artifacts/schema.sql
+-- ============================================================================
+
 CREATE TABLE "Usuarios" (
   "Id" uuid PRIMARY KEY,
   "Nombre" varchar(150) NOT NULL,
