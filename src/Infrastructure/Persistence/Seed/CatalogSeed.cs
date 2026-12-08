@@ -149,6 +149,7 @@ internal static class CatalogSeed
                 StockActual = 0m,
                 StockMinimo = 20m,
                 NivelPrecaucion = (decimal?)10m,
+                StockMaximo = (decimal?)100m,
                 IsDeleted = false,
                 CreatedAt = FechaSeed,
                 UpdatedAt = FechaSeed
@@ -164,6 +165,7 @@ internal static class CatalogSeed
                 StockActual = 0m,
                 StockMinimo = 5m,
                 NivelPrecaucion = (decimal?)2m,
+                StockMaximo = (decimal?)20m,
                 IsDeleted = false,
                 CreatedAt = FechaSeed,
                 UpdatedAt = FechaSeed
@@ -179,6 +181,7 @@ internal static class CatalogSeed
                 StockActual = 0m,
                 StockMinimo = 10m,
                 NivelPrecaucion = (decimal?)5m,
+                StockMaximo = (decimal?)40m,
                 IsDeleted = false,
                 CreatedAt = FechaSeed,
                 UpdatedAt = FechaSeed
@@ -194,6 +197,7 @@ internal static class CatalogSeed
                 StockActual = 0m,
                 StockMinimo = 30m,
                 NivelPrecaucion = (decimal?)null,
+                StockMaximo = (decimal?)120m,
                 IsDeleted = false,
                 CreatedAt = FechaSeed,
                 UpdatedAt = FechaSeed
@@ -209,6 +213,7 @@ internal static class CatalogSeed
                 StockActual = 0m,
                 StockMinimo = 50m,
                 NivelPrecaucion = (decimal?)15m,
+                StockMaximo = (decimal?)200m,
                 IsDeleted = false,
                 CreatedAt = FechaSeed,
                 UpdatedAt = FechaSeed
@@ -224,6 +229,7 @@ internal static class CatalogSeed
                 StockActual = 0m,
                 StockMinimo = 4m,
                 NivelPrecaucion = (decimal?)1m,
+                StockMaximo = (decimal?)20m,
                 IsDeleted = false,
                 CreatedAt = FechaSeed,
                 UpdatedAt = FechaSeed

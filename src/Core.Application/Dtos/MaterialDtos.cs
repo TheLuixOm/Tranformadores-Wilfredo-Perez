@@ -12,6 +12,7 @@ public sealed record MaterialDto(
     decimal StockActual,
     decimal StockMinimo,
     decimal? NivelPrecaucion,
+    decimal? StockMaximo,
     bool IsDeleted);
 
 public sealed record CreateMaterialRequest(
@@ -21,7 +22,8 @@ public sealed record CreateMaterialRequest(
     UnidadMedida UnidadMedida,
     decimal CostoUnitarioUsd,
     decimal StockMinimo,
-    decimal? NivelPrecaucion = null);
+    decimal? NivelPrecaucion = null,
+    decimal? StockMaximo = null);
 
 public sealed record UpdateMaterialRequest(
     string Sku,
@@ -30,4 +32,5 @@ public sealed record UpdateMaterialRequest(
     UnidadMedida UnidadMedida,
     decimal CostoUnitarioUsd,
     decimal StockMinimo,
-    decimal? NivelPrecaucion = null);
+    decimal? NivelPrecaucion = null,
+    decimal? StockMaximo = null);

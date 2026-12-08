@@ -1,5 +1,6 @@
 using Core.Application.Abstractions;
 using Core.Application.Abstractions.Repositories;
+using Core.Application.Abstractions.Security;
 using Core.Application.Common;
 using Core.Application.Dtos;
 using Core.Domain.Entities;
@@ -33,6 +34,7 @@ public sealed class OrdenReparacionService : IOrdenReparacionService
     private readonly ITransformadorRepository _transformadores;
     private readonly IClienteRepository _clientes;
     private readonly IUsuarioRepository _usuarios;
+    private readonly ICurrentUser _currentUser;
     private readonly IMaterialRepository _materiales;
     private readonly IUnitOfWork _unitOfWork;
 
@@ -43,6 +45,7 @@ public sealed class OrdenReparacionService : IOrdenReparacionService
         ITransformadorRepository transformadores,
         IClienteRepository clientes,
         IUsuarioRepository usuarios,
+        ICurrentUser currentUser,
         IMaterialRepository materiales,
         IUnitOfWork unitOfWork)
     {
@@ -52,6 +55,7 @@ public sealed class OrdenReparacionService : IOrdenReparacionService
         _transformadores = transformadores;
         _clientes = clientes;
         _usuarios = usuarios;
+        _currentUser = currentUser;
         _materiales = materiales;
         _unitOfWork = unitOfWork;
     }
@@ -234,7 +238,7 @@ public sealed class OrdenReparacionService : IOrdenReparacionService
                 $"Stock insuficiente para '{material.Nombre}'. Disponible: {material.StockActual:0.###}, solicitado: {request.Cantidad:0.###}.");
         }
 
-        var usuario = await SistemaUsuario.ObtenerAdminAsync(_usuarios, ct);
+        var usuarioId = _currentUser.RequeridoId();
 
         var consumo = ConsumoMaterial.Crear(
             orden.Id,
@@ -253,7 +257,7 @@ public sealed class OrdenReparacionService : IOrdenReparacionService
             MotivoMovimiento.ConsumoReparacion,
             request.Cantidad,
             material.CostoUnitarioUsd,
-            usuario.Id,
+            usuarioId,
             ordenCompraId: null,
             ordenReparacionId: orden.Id,
             $"Consumo de la orden {orden.NumeroOrden}",

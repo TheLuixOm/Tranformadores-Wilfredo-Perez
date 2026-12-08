@@ -1,7 +1,9 @@
 using System.Text.Json.Serialization;
+using Core.Application.Abstractions.Security;
 using Microsoft.OpenApi;
 using Presentation.API.Conventions;
 using Presentation.API.Controllers;
+using Presentation.API.Security;
 
 namespace Presentation.API;
 
@@ -30,6 +32,9 @@ public static class DependencyInjection
         services.AddEndpointsApiExplorer();
         services.AddProblemDetails();
         services.AddAuthorization();
+
+        services.AddHttpContextAccessor();
+        services.AddScoped<ICurrentUser, CurrentUser>();
 
         services.AddSwaggerGen(options =>
         {

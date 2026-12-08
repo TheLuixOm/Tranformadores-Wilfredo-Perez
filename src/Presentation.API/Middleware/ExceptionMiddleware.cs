@@ -92,6 +92,7 @@ public sealed class ExceptionMiddleware
         ValidationException e => (StatusCodes.Status400BadRequest, "Solicitud inválida", e.Message),
         BusinessRuleException e => (StatusCodes.Status400BadRequest, "Regla de negocio violada", e.Message),
         ConflictException e => (StatusCodes.Status409Conflict, "Conflicto", e.Message),
+        UnauthorizedException e => (StatusCodes.Status401Unauthorized, "No autenticado", e.Message),
         ForbiddenException e => (StatusCodes.Status403Forbidden, "Acceso denegado", e.Message),
         BadHttpRequestException e => (e.StatusCode, "Solicitud inválida", e.Message),
         _ => (

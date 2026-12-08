@@ -14,6 +14,7 @@ public static class DependencyInjection
         services.AddScoped<ITransformadorService, TransformadorService>();
         services.AddScoped<IInventarioService, InventarioService>();
         services.AddScoped<IOrdenReparacionService, OrdenReparacionService>();
+        services.AddScoped<IAuthService, AuthService>();
 
         return services;
     }

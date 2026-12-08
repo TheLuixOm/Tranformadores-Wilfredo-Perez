@@ -1,5 +1,6 @@
 using Core.Application.Abstractions;
 using Core.Application.Abstractions.Repositories;
+using Core.Application.Abstractions.Security;
 using Core.Application.Common;
 using Core.Application.Dtos;
 using Core.Domain.Entities;
@@ -25,20 +26,20 @@ public sealed class InventarioService : IInventarioService
 {
     private readonly IInventarioRepository _inventario;
     private readonly IMaterialRepository _materiales;
-    private readonly IUsuarioRepository _usuarios;
+    private readonly ICurrentUser _currentUser;
     private readonly IOrdenReparacionService _ordenes;
     private readonly IUnitOfWork _unitOfWork;
 
     public InventarioService(
         IInventarioRepository inventario,
         IMaterialRepository materiales,
-        IUsuarioRepository usuarios,
+        ICurrentUser currentUser,
         IOrdenReparacionService ordenes,
         IUnitOfWork unitOfWork)
     {
         _inventario = inventario;
         _materiales = materiales;
-        _usuarios = usuarios;
+        _currentUser = currentUser;
         _ordenes = ordenes;
         _unitOfWork = unitOfWork;
     }
@@ -67,7 +68,7 @@ public sealed class InventarioService : IInventarioService
 
         var referencia = NormalizarReferencia(request.Referencia);
         var material = await ObtenerMaterialActivoAsync(request.MaterialId, ct);
-        var usuario = await SistemaUsuario.ObtenerAdminAsync(_usuarios, ct);
+        var usuarioId = _currentUser.RequeridoId();
 
         var movimiento = await _inventario.RegistrarMovimientoAtomicoAsync(
             material.Id,
@@ -75,7 +76,7 @@ public sealed class InventarioService : IInventarioService
             MotivoMovimiento.Compra,
             request.Cantidad,
             request.CostoUnitarioUsd,
-            usuario.Id,
+            usuarioId,
             ordenCompraId: null,
             ordenReparacionId: null,
             referencia,
@@ -98,7 +99,7 @@ public sealed class InventarioService : IInventarioService
 
         ValidarStockSuficiente(material, request.Cantidad);
 
-        var usuario = await SistemaUsuario.ObtenerAdminAsync(_usuarios, ct);
+        var usuarioId = _currentUser.RequeridoId();
 
         var movimiento = await _inventario.RegistrarMovimientoAtomicoAsync(
             material.Id,
@@ -106,7 +107,7 @@ public sealed class InventarioService : IInventarioService
             MotivoMovimiento.Otro,
             request.Cantidad,
             material.CostoUnitarioUsd,
-            usuario.Id,
+            usuarioId,
             ordenCompraId: null,
             ordenReparacionId: null,
             referencia,
@@ -139,7 +140,7 @@ public sealed class InventarioService : IInventarioService
             ValidarStockSuficiente(material, request.Cantidad);
         }
 
-        var usuario = await SistemaUsuario.ObtenerAdminAsync(_usuarios, ct);
+        var usuarioId = _currentUser.RequeridoId();
 
         var movimiento = await _inventario.RegistrarMovimientoAtomicoAsync(
             material.Id,
@@ -147,7 +148,7 @@ public sealed class InventarioService : IInventarioService
             MotivoMovimiento.Ajuste,
             request.Cantidad,
             material.CostoUnitarioUsd,
-            usuario.Id,
+            usuarioId,
             ordenCompraId: null,
             ordenReparacionId: null,
             referencia,

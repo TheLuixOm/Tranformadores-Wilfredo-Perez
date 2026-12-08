@@ -339,6 +339,10 @@ namespace Infrastructure.Persistence.Migrations
                         .HasPrecision(18, 3)
                         .HasColumnType("numeric(18,3)");
 
+                    b.Property<decimal?>("StockMaximo")
+                        .HasPrecision(18, 3)
+                        .HasColumnType("numeric(18,3)");
+
                     b.Property<decimal>("StockMinimo")
                         .HasPrecision(18, 3)
                         .HasColumnType("numeric(18,3)");
@@ -381,6 +385,7 @@ namespace Infrastructure.Persistence.Migrations
                             Nombre = "Cable de cobre 12 AWG",
                             Sku = "SKU-ELEC-001",
                             StockActual = 0m,
+                            StockMaximo = 100m,
                             StockMinimo = 20m,
                             UnidadMedida = "Unidad",
                             UpdatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc)
@@ -396,6 +401,7 @@ namespace Infrastructure.Persistence.Migrations
                             Nombre = "Breaker 2x40A",
                             Sku = "SKU-ELEC-002",
                             StockActual = 0m,
+                            StockMaximo = 20m,
                             StockMinimo = 5m,
                             UnidadMedida = "Unidad",
                             UpdatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc)
@@ -411,6 +417,7 @@ namespace Infrastructure.Persistence.Migrations
                             Nombre = "Aceite dieléctrico",
                             Sku = "SKU-MEC-001",
                             StockActual = 0m,
+                            StockMaximo = 40m,
                             StockMinimo = 10m,
                             UnidadMedida = "Litro",
                             UpdatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc)
@@ -425,6 +432,7 @@ namespace Infrastructure.Persistence.Migrations
                             Nombre = "Empaque de goma",
                             Sku = "SKU-MEC-002",
                             StockActual = 0m,
+                            StockMaximo = 120m,
                             StockMinimo = 30m,
                             UnidadMedida = "Unidad",
                             UpdatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc)
@@ -440,6 +448,7 @@ namespace Infrastructure.Persistence.Migrations
                             Nombre = "Cinta aislante",
                             Sku = "SKU-CONS-001",
                             StockActual = 0m,
+                            StockMaximo = 200m,
                             StockMinimo = 50m,
                             UnidadMedida = "Rollo",
                             UpdatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc)
@@ -455,6 +464,7 @@ namespace Infrastructure.Persistence.Migrations
                             Nombre = "Guantes dieléctricos",
                             Sku = "SKU-CONS-002",
                             StockActual = 0m,
+                            StockMaximo = 20m,
                             StockMinimo = 4m,
                             UnidadMedida = "Unidad",
                             UpdatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc)

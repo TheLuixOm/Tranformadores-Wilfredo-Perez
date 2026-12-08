@@ -61,7 +61,8 @@ public sealed class MaterialService : IMaterialService
             request.UnidadMedida,
             request.CostoUnitarioUsd,
             request.StockMinimo,
-            request.NivelPrecaucion);
+            request.NivelPrecaucion,
+            request.StockMaximo);
 
         Guard.NotEmpty(request.CategoriaId, "CategoriaId", "La categoría es obligatoria.");
         await ObtenerCategoriaActivaAsync(request.CategoriaId, ct);
@@ -80,7 +81,8 @@ public sealed class MaterialService : IMaterialService
             CostoUnitarioUsd = request.CostoUnitarioUsd,
             StockActual = 0m,
             StockMinimo = request.StockMinimo,
-            NivelPrecaucion = request.NivelPrecaucion
+            NivelPrecaucion = request.NivelPrecaucion,
+            StockMaximo = request.StockMaximo
         };
 
         await _materiales.AddAsync(material, ct);
@@ -102,7 +104,8 @@ public sealed class MaterialService : IMaterialService
             request.UnidadMedida,
             request.CostoUnitarioUsd,
             request.StockMinimo,
-            request.NivelPrecaucion);
+            request.NivelPrecaucion,
+            request.StockMaximo);
 
         Guard.NotEmpty(request.CategoriaId, "CategoriaId", "La categoría es obligatoria.");
         await ObtenerCategoriaActivaAsync(request.CategoriaId, ct);
@@ -120,6 +123,7 @@ public sealed class MaterialService : IMaterialService
         material.CostoUnitarioUsd = request.CostoUnitarioUsd;
         material.StockMinimo = request.StockMinimo;
         material.NivelPrecaucion = request.NivelPrecaucion;
+        material.StockMaximo = request.StockMaximo;
 
         await _unitOfWork.SaveChangesAsync(ct);
 
@@ -186,7 +190,8 @@ public sealed class MaterialService : IMaterialService
         UnidadMedida unidadMedida,
         decimal costoUnitarioUsd,
         decimal stockMinimo,
-        decimal? nivelPrecaucion)
+        decimal? nivelPrecaucion,
+        decimal? stockMaximo)
     {
         Guard.Defined(unidadMedida, "UnidadMedida", "La unidad de medida no es válida.");
         Guard.NotNegative(costoUnitarioUsd, "CostoUnitarioUsd", "El costo unitario no puede ser negativo.");
@@ -198,6 +203,28 @@ public sealed class MaterialService : IMaterialService
                 nivelPrecaucion.Value,
                 "NivelPrecaucion",
                 "El nivel de precaución no puede ser negativo.");
+
+            if (nivelPrecaucion.Value >= stockMinimo)
+            {
+                throw new ValidationException(
+                    "NivelPrecaucion",
+                    "El nivel de precaución debe ser menor que el stock mínimo.");
+            }
+        }
+
+        if (stockMaximo.HasValue)
+        {
+            Guard.NotNegative(
+                stockMaximo.Value,
+                "StockMaximo",
+                "El stock máximo no puede ser negativo.");
+
+            if (stockMaximo.Value <= stockMinimo)
+            {
+                throw new ValidationException(
+                    "StockMaximo",
+                    "El stock máximo debe ser mayor que el stock mínimo.");
+            }
         }
     }
 
@@ -211,5 +238,6 @@ public sealed class MaterialService : IMaterialService
         material.StockActual,
         material.StockMinimo,
         material.NivelPrecaucion,
+        material.StockMaximo,
         material.IsDeleted);
 }
