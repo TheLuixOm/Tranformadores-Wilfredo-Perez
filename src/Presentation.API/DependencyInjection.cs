@@ -1,5 +1,6 @@
 using System.Text.Json.Serialization;
 using Core.Application.Abstractions.Security;
+using FluentValidation.AspNetCore;
 using Microsoft.OpenApi;
 using Presentation.API.Conventions;
 using Presentation.API.Controllers;
@@ -29,6 +30,7 @@ public static class DependencyInjection
                 options.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter());
             });
 
+        services.AddFluentValidationAutoValidation();
         services.AddEndpointsApiExplorer();
         services.AddProblemDetails();
         services.AddAuthorization();
