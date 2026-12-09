@@ -34,6 +34,8 @@ public sealed class AppDbContext : DbContext
 
     public DbSet<Proveedor> Proveedores => Set<Proveedor>();
 
+    public DbSet<RefreshToken> RefreshTokens => Set<RefreshToken>();
+
     public DbSet<RegistroAuditoria> RegistrosAuditoria => Set<RegistroAuditoria>();
 
     public DbSet<Transformador> Transformadores => Set<Transformador>();

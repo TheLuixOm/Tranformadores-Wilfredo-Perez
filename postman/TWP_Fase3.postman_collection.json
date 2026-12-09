@@ -2,7 +2,7 @@
   "info": {
     "_postman_id": "b2f8c6a1-9d3e-4f7a-8c1b-2e4d6f8a0b1c",
     "name": "TWP Fase 3 — Auth, RBAC y validación",
-    "description": "Colección de Persona 2 para probar login JWT, RBAC (401/403), validación FluentValidation (400) y regresión. Requiere la API en Development y PostgreSQL arriba (docker compose up -d db). Ejecutar las carpetas en orden: 01-Auth → 02-RBAC → 03-Validation → 04-Regression.",
+    "description": "Colección de Persona 2 para probar login JWT, RBAC (401/403), validación FluentValidation (400) y regresión. Requiere la API en Development y PostgreSQL arriba (docker compose up -d db). El login devuelve access + refresh token y la carpeta 04-Regression resuelve sus IDs automáticamente. Ejecutar las carpetas en orden: 01-Auth → 02-RBAC → 03-Validation → 04-Regression.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "variable": [
@@ -25,6 +25,10 @@
     {
       "key": "ordenId",
       "value": ""
+    },
+    {
+      "key": "adminRefreshToken",
+      "value": ""
     }
   ],
   "item": [
@@ -43,7 +47,8 @@
                   "const body = pm.response.json();",
                   "pm.test('devuelve token', () => pm.expect(body.token).to.be.a('string').and.not.empty);",
                   "pm.test('rol Administrador', () => pm.expect(body.rol).to.eql('Administrador'));",
-                  "pm.collectionVariables.set('adminToken', body.token);"
+                  "pm.collectionVariables.set('adminToken', body.token);",
+                  "if (body.refreshToken) { pm.collectionVariables.set('adminRefreshToken', body.refreshToken); }"
                 ]
               }
             }
@@ -141,6 +146,111 @@
             "url": "{{baseUrl}}/api/auth/login"
           },
           "response": []
+        },
+        {
+          "name": "03b · Refresh token válido → 200",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const body = pm.response.json();",
+                  "pm.test('status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('devuelve access token', () => pm.expect(body.token).to.be.a('string').and.not.empty);",
+                  "pm.test('devuelve refresh token', () => pm.expect(body.refreshToken).to.be.a('string').and.not.empty);",
+                  "pm.collectionVariables.set('adminToken', body.token);",
+                  "pm.collectionVariables.set('adminRefreshToken', body.refreshToken);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"refreshToken\": \"{{adminRefreshToken}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{baseUrl}}/api/auth/refresh"
+          }
+        },
+        {
+          "name": "03c · Refresh token inválido → 401",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 401', () => pm.response.to.have.status(401));",
+                  "pm.test('problem+json', () => pm.expect(pm.response.headers.get('Content-Type')).to.include('application/problem+json'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"refreshToken\": \"token-invalido\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{baseUrl}}/api/auth/refresh"
+          }
+        },
+        {
+          "name": "03d · Revocar refresh token → 204",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 204', () => pm.response.to.have.status(204));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"refreshToken\": \"{{adminRefreshToken}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{baseUrl}}/api/auth/revoke"
+          }
         }
       ]
     },
@@ -571,6 +681,70 @@
     {
       "name": "04-Regression",
       "item": [
+        {
+          "name": "REG-00 · Preparar orden (ID real)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const ordenes = pm.response.json();",
+                  "const orden = Array.isArray(ordenes) ? (ordenes.find(o => o.estado === 'EnReparacion') || ordenes[0]) : null;",
+                  "pm.test('hay una orden para regresión', () => pm.expect(orden).to.be.an('object'));",
+                  "if (orden) { pm.collectionVariables.set('ordenId', orden.id); }"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{adminToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "url": "{{baseUrl}}/api/ordenes"
+          }
+        },
+        {
+          "name": "REG-00b · Preparar material (ID real)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const materiales = pm.response.json();",
+                  "const material = Array.isArray(materiales) ? (materiales.find(m => m.stockActual > 0) || materiales[0]) : null;",
+                  "pm.test('hay un material para regresión', () => pm.expect(material).to.be.an('object'));",
+                  "if (material) { pm.collectionVariables.set('materialId', material.id); }"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{adminToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "url": "{{baseUrl}}/api/materiales"
+          }
+        },
         {
           "name": "15 · PATCH orden/estado con salto inválido → 400",
           "description": "Requiere un ordenId real. Cambiar a 'Entregado' por PATCH siempre responde 400: la entrega tiene su propio endpoint.",

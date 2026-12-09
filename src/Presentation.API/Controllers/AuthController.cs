@@ -26,4 +26,25 @@ public sealed class AuthController : ControllerBase
         LoginRequest request,
         CancellationToken ct)
         => Ok(await _authService.LoginAsync(request, ct));
+
+    [HttpPost("refresh")]
+    [AllowAnonymous]
+    [ProducesResponseType<LoginResponse>(StatusCodes.Status200OK)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status401Unauthorized)]
+    public async Task<ActionResult<LoginResponse>> RefreshAsync(
+        RefreshTokenRequest request,
+        CancellationToken ct)
+        => Ok(await _authService.RefreshAsync(request, ct));
+
+    [HttpPost("revoke")]
+    [AllowAnonymous]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    public async Task<IActionResult> RevokeAsync(
+        RevokeTokenRequest request,
+        CancellationToken ct)
+    {
+        await _authService.RevokeAsync(request, ct);
+
+        return NoContent();
+    }
 }

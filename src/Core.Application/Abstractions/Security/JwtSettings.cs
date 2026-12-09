@@ -20,5 +20,8 @@ public sealed class JwtSettings
     public string Audience { get; set; } = string.Empty;
 
     [Range(1, 1440, ErrorMessage = "Jwt:ExpirationMinutes debe estar entre 1 y 1440.")]
-    public int ExpirationMinutes { get; set; } = 60;
+    public int ExpirationMinutes { get; set; } = 15;
+
+    [Range(1, 365, ErrorMessage = "Jwt:RefreshTokenExpirationDays debe estar entre 1 y 365.")]
+    public int RefreshTokenExpirationDays { get; set; } = 7;
 }
