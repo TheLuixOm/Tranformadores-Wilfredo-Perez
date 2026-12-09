@@ -1,5 +1,6 @@
 using Core.Application.Dtos;
 using Core.Application.Services;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace Presentation.API.Controllers;
@@ -7,6 +8,7 @@ namespace Presentation.API.Controllers;
 [ApiController]
 [Route("api/inventario")]
 [Tags("Inventario")]
+[Authorize(Roles = "Administrador")]
 public sealed class InventarioController : ControllerBase
 {
     private readonly IInventarioService _inventario;

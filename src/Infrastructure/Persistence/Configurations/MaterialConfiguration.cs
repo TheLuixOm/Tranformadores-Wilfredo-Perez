@@ -37,6 +37,7 @@ public sealed class MaterialConfiguration : IEntityTypeConfiguration<Material>
         builder.Property(m => m.StockActual).HasPrecision(18, 3);
         builder.Property(m => m.StockMinimo).HasPrecision(18, 3);
         builder.Property(m => m.NivelPrecaucion).HasPrecision(18, 3);
+        builder.Property(m => m.StockMaximo).HasPrecision(18, 3);
 
         // Token de concurrencia sobre la columna de sistema xmin: no crea columna física.
         builder.Property<uint>("xmin")

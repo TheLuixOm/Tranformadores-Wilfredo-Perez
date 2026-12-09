@@ -1,7 +1,9 @@
 using Core.Application.Abstractions;
 using Core.Application.Abstractions.Repositories;
+using Core.Application.Abstractions.Security;
 using Infrastructure.Persistence;
 using Infrastructure.Repositories;
+using Infrastructure.Security;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
@@ -35,6 +37,14 @@ public static class DependencyInjection
         services.AddScoped<IProveedorRepository, ProveedorRepository>();
         services.AddScoped<ITransformadorRepository, TransformadorRepository>();
         services.AddScoped<IUsuarioRepository, UsuarioRepository>();
+
+        services.AddOptions<JwtSettings>()
+            .Bind(configuration.GetSection(JwtSettings.SectionName))
+            .ValidateDataAnnotations()
+            .ValidateOnStart();
+
+        services.AddSingleton<IPasswordHasher, PasswordHasher>();
+        services.AddSingleton<ITokenService, JwtTokenService>();
 
         return services;
     }

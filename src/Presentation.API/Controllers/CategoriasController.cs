@@ -1,5 +1,6 @@
 using Core.Application.Dtos;
 using Core.Application.Services;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace Presentation.API.Controllers;
@@ -7,6 +8,7 @@ namespace Presentation.API.Controllers;
 [ApiController]
 [Route("api/categorias")]
 [Tags("Categorías")]
+[Authorize(Roles = "Administrador,Tecnico")]
 public sealed class CategoriasController : ControllerBase
 {
     private readonly ICategoriaService _categorias;
@@ -28,6 +30,7 @@ public sealed class CategoriasController : ControllerBase
         => Ok(await _categorias.GetByIdAsync(id, ct));
 
     [HttpPost]
+    [Authorize(Roles = "Administrador")]
     [ProducesResponseType<CategoriaDto>(StatusCodes.Status201Created)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status400BadRequest)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status409Conflict)]
@@ -41,6 +44,7 @@ public sealed class CategoriasController : ControllerBase
     }
 
     [HttpPut("{id:guid}")]
+    [Authorize(Roles = "Administrador")]
     [ProducesResponseType<CategoriaDto>(StatusCodes.Status200OK)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status400BadRequest)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
@@ -52,6 +56,7 @@ public sealed class CategoriasController : ControllerBase
         => Ok(await _categorias.UpdateAsync(id, request, ct));
 
     [HttpDelete("{id:guid}")]
+    [Authorize(Roles = "Administrador")]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
     public async Task<IActionResult> DeactivateAsync(Guid id, CancellationToken ct)

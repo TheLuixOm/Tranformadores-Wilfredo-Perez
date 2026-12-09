@@ -21,5 +21,7 @@ public class Material : BaseEntity
 
     public decimal? NivelPrecaucion { get; set; }
 
+    public decimal? StockMaximo { get; set; }
+
     public Categoria Categoria { get; set; } = null!;
 }

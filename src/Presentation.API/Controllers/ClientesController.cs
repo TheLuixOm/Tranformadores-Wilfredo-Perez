@@ -1,5 +1,6 @@
 using Core.Application.Dtos;
 using Core.Application.Services;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace Presentation.API.Controllers;
@@ -7,6 +8,7 @@ namespace Presentation.API.Controllers;
 [ApiController]
 [Route("api/clientes")]
 [Tags("Clientes")]
+[Authorize(Roles = "Administrador,Tecnico")]
 public sealed class ClientesController : ControllerBase
 {
     private readonly IClienteService _clientes;
@@ -28,6 +30,7 @@ public sealed class ClientesController : ControllerBase
         => Ok(await _clientes.GetByIdAsync(id, ct));
 
     [HttpPost]
+    [Authorize(Roles = "Administrador")]
     [ProducesResponseType<ClienteDto>(StatusCodes.Status201Created)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status400BadRequest)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status409Conflict)]
@@ -41,6 +44,7 @@ public sealed class ClientesController : ControllerBase
     }
 
     [HttpPut("{id:guid}")]
+    [Authorize(Roles = "Administrador")]
     [ProducesResponseType<ClienteDto>(StatusCodes.Status200OK)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status400BadRequest)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
@@ -51,6 +55,7 @@ public sealed class ClientesController : ControllerBase
         => Ok(await _clientes.UpdateAsync(id, request, ct));
 
     [HttpDelete("{id:guid}")]
+    [Authorize(Roles = "Administrador")]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
     public async Task<IActionResult> DeactivateAsync(Guid id, CancellationToken ct)

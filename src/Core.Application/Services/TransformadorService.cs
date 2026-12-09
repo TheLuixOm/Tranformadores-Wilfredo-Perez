@@ -1,5 +1,6 @@
 using Core.Application.Abstractions;
 using Core.Application.Abstractions.Repositories;
+using Core.Application.Abstractions.Security;
 using Core.Application.Common;
 using Core.Application.Dtos;
 using Core.Domain.Entities;
@@ -27,18 +28,18 @@ public sealed class TransformadorService : ITransformadorService
 {
     private readonly ITransformadorRepository _transformadores;
     private readonly IHistorialEstadoRepository _historial;
-    private readonly IUsuarioRepository _usuarios;
+    private readonly ICurrentUser _currentUser;
     private readonly IUnitOfWork _unitOfWork;
 
     public TransformadorService(
         ITransformadorRepository transformadores,
         IHistorialEstadoRepository historial,
-        IUsuarioRepository usuarios,
+        ICurrentUser currentUser,
         IUnitOfWork unitOfWork)
     {
         _transformadores = transformadores;
         _historial = historial;
-        _usuarios = usuarios;
+        _currentUser = currentUser;
         _unitOfWork = unitOfWork;
     }
 
@@ -143,7 +144,7 @@ public sealed class TransformadorService : ITransformadorService
                 $"El transformador ya se encuentra en el estado '{destino}'.");
         }
 
-        var usuario = await SistemaUsuario.ObtenerAdminAsync(_usuarios, ct);
+        var usuarioId = _currentUser.RequeridoId();
         var estadoAnterior = transformador.Estado;
 
         transformador.Estado = destino;
@@ -151,7 +152,7 @@ public sealed class TransformadorService : ITransformadorService
         var historial = new HistorialEstado
         {
             TransformadorId = transformador.Id,
-            UsuarioId = usuario.Id,
+            UsuarioId = usuarioId,
             FechaCambio = DateTime.UtcNow,
             EstadoAnterior = estadoAnterior,
             EstadoNuevo = destino
