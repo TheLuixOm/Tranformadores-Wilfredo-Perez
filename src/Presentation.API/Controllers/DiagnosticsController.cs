@@ -1,4 +1,5 @@
 using Core.Domain.Exceptions;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace Presentation.API.Controllers;
@@ -10,6 +11,7 @@ namespace Presentation.API.Controllers;
 [ApiController]
 [Route("api/diagnostics")]
 [Tags("Diagnóstico")]
+[AllowAnonymous]
 public sealed class DiagnosticsController : ControllerBase
 {
     [HttpGet("error")]

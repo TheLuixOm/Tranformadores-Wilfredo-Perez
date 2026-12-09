@@ -1,6 +1,7 @@
 using System.Text.Json.Serialization;
 using Core.Application.Abstractions.Security;
 using FluentValidation.AspNetCore;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.OpenApi;
 using Presentation.API.Conventions;
 using Presentation.API.Controllers;
@@ -12,7 +13,8 @@ public static class DependencyInjection
 {
     public static IServiceCollection AddPresentation(
         this IServiceCollection services,
-        IWebHostEnvironment environment)
+        IWebHostEnvironment environment,
+        IConfiguration configuration)
     {
         services
             .AddControllers(options =>
@@ -33,7 +35,15 @@ public static class DependencyInjection
         services.AddFluentValidationAutoValidation();
         services.AddEndpointsApiExplorer();
         services.AddProblemDetails();
-        services.AddAuthorization();
+
+        services.AddJwtAuthentication(configuration, environment);
+        services.AddAuthorization(options =>
+        {
+            // Todo endpoint exige token salvo que marque [AllowAnonymous].
+            options.FallbackPolicy = new AuthorizationPolicyBuilder()
+                .RequireAuthenticatedUser()
+                .Build();
+        });
 
         services.AddHttpContextAccessor();
         services.AddScoped<ICurrentUser, CurrentUser>();
@@ -46,6 +56,21 @@ public static class DependencyInjection
                 Version = "v1",
                 Description =
                     "Inventario, compras y órdenes de reparación de transformadores. Fases 1–2."
+            });
+
+            options.AddSecurityDefinition("Bearer", new OpenApiSecurityScheme
+            {
+                Type = SecuritySchemeType.Http,
+                Scheme = "bearer",
+                BearerFormat = "JWT",
+                In = ParameterLocation.Header,
+                Name = "Authorization",
+                Description = "Pegue el token JWT (sin el prefijo 'Bearer')."
+            });
+
+            options.AddSecurityRequirement(document => new OpenApiSecurityRequirement
+            {
+                [new OpenApiSecuritySchemeReference("Bearer", document)] = []
             });
         });
 

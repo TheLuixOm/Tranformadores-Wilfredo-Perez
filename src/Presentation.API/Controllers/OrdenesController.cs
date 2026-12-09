@@ -1,5 +1,6 @@
 using Core.Application.Dtos;
 using Core.Application.Services;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace Presentation.API.Controllers;
@@ -7,6 +8,7 @@ namespace Presentation.API.Controllers;
 [ApiController]
 [Route("api/ordenes")]
 [Tags("Órdenes de reparación")]
+[Authorize(Roles = "Administrador,Tecnico")]
 public sealed class OrdenesController : ControllerBase
 {
     private readonly IOrdenReparacionService _ordenes;
@@ -28,6 +30,7 @@ public sealed class OrdenesController : ControllerBase
         => Ok(await _ordenes.GetByIdAsync(id, ct));
 
     [HttpPost]
+    [Authorize(Roles = "Administrador")]
     [ProducesResponseType<OrdenReparacionDto>(StatusCodes.Status201Created)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status400BadRequest)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
@@ -52,6 +55,7 @@ public sealed class OrdenesController : ControllerBase
         => Ok(await _ordenes.CambiarEstadoAsync(id, request, ct));
 
     [HttpPost("{id:guid}/anular")]
+    [Authorize(Roles = "Administrador")]
     [ProducesResponseType<OrdenReparacionDto>(StatusCodes.Status200OK)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status400BadRequest)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
@@ -62,6 +66,7 @@ public sealed class OrdenesController : ControllerBase
         => Ok(await _ordenes.AnularAsync(id, request, ct));
 
     [HttpPost("{id:guid}/entregar")]
+    [Authorize(Roles = "Administrador")]
     [ProducesResponseType<OrdenReparacionDto>(StatusCodes.Status200OK)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status400BadRequest)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]

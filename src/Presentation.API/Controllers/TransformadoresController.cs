@@ -1,5 +1,6 @@
 using Core.Application.Dtos;
 using Core.Application.Services;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace Presentation.API.Controllers;
@@ -7,6 +8,7 @@ namespace Presentation.API.Controllers;
 [ApiController]
 [Route("api/transformadores")]
 [Tags("Transformadores")]
+[Authorize(Roles = "Administrador,Tecnico")]
 public sealed class TransformadoresController : ControllerBase
 {
     private readonly ITransformadorService _transformadores;
@@ -36,6 +38,7 @@ public sealed class TransformadoresController : ControllerBase
         => Ok(await _transformadores.ListHistorialAsync(id, ct));
 
     [HttpPost]
+    [Authorize(Roles = "Administrador")]
     [ProducesResponseType<TransformadorDto>(StatusCodes.Status201Created)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status400BadRequest)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status409Conflict)]
@@ -49,6 +52,7 @@ public sealed class TransformadoresController : ControllerBase
     }
 
     [HttpPut("{id:guid}")]
+    [Authorize(Roles = "Administrador")]
     [ProducesResponseType<TransformadorDto>(StatusCodes.Status200OK)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status400BadRequest)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
@@ -60,6 +64,7 @@ public sealed class TransformadoresController : ControllerBase
         => Ok(await _transformadores.UpdateAsync(id, request, ct));
 
     [HttpPatch("{id:guid}/estado")]
+    [Authorize(Roles = "Administrador")]
     [ProducesResponseType<TransformadorDto>(StatusCodes.Status200OK)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status400BadRequest)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]

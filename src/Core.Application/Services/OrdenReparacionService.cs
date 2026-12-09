@@ -64,11 +64,24 @@ public sealed class OrdenReparacionService : IOrdenReparacionService
     {
         var ordenes = await _ordenes.ListAsync(ct);
 
+        // El técnico solo ve las órdenes que tiene asignadas.
+        if (_currentUser.Rol == RolUsuario.Tecnico)
+        {
+            var usuarioId = _currentUser.RequeridoId();
+            ordenes = ordenes.Where(orden => orden.TecnicoId == usuarioId).ToList();
+        }
+
         return ordenes.Select(Map).ToList();
     }
 
     public async Task<OrdenReparacionDto> GetByIdAsync(Guid id, CancellationToken ct = default)
-        => Map(await ObtenerAsync(id, ct));
+    {
+        var orden = await ObtenerAsync(id, ct);
+
+        ValidarOwnership(orden);
+
+        return Map(orden);
+    }
 
     public async Task<OrdenReparacionDto> CreateAsync(
         CreateOrdenReparacionRequest request,
@@ -146,6 +159,8 @@ public sealed class OrdenReparacionService : IOrdenReparacionService
     {
         var orden = await ObtenerAsync(id, ct);
 
+        ValidarOwnership(orden);
+
         Guard.Defined(request.Estado, "Estado", "El estado de la orden no es válido.");
 
         if (request.Estado is EstadoOrden.Entregado or EstadoOrden.Anulada)
@@ -218,6 +233,8 @@ public sealed class OrdenReparacionService : IOrdenReparacionService
         var orden = await _ordenes.GetByIdConConsumosAsync(id, ct)
             ?? throw new NotFoundException("Orden de reparación", id);
 
+        ValidarOwnership(orden);
+
         if (orden.Estado != EstadoOrden.EnReparacion)
         {
             throw new BusinessRuleException(
@@ -273,6 +290,19 @@ public sealed class OrdenReparacionService : IOrdenReparacionService
     private async Task<OrdenReparacion> ObtenerAsync(Guid id, CancellationToken ct)
         => await _ordenes.GetByIdAsync(id, ct)
            ?? throw new NotFoundException("Orden de reparación", id);
+
+    /// <summary>
+    /// RBAC contextual: un técnico solo puede operar las órdenes que tiene asignadas.
+    /// </summary>
+    private void ValidarOwnership(OrdenReparacion orden)
+    {
+        if (_currentUser.Rol == RolUsuario.Tecnico
+            && orden.TecnicoId != _currentUser.RequeridoId())
+        {
+            throw new ForbiddenException(
+                "No puede operar una orden de reparación asignada a otro técnico.");
+        }
+    }
 
     /// <summary>
     /// La secuencia PostgreSQL es responsabilidad de la capa de persistencia; mientras no se
